@@ -634,6 +634,8 @@
   /* One scrollbar for every scroll area: the list, Insights and the "i" panel (the Activity panel below). */
   .list::-webkit-scrollbar, #insights::-webkit-scrollbar, .about::-webkit-scrollbar { width: 4px; }
   .list::-webkit-scrollbar-thumb, #insights::-webkit-scrollbar-thumb, .about::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+  #skills::-webkit-scrollbar { width: 4px; }
+  #skills::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; }
 
   .item {
     display: grid;
@@ -692,6 +694,54 @@
     font-weight: 500;
     background: var(--grp-bg);
     color: var(--soft);
+  }
+
+  /* Skills page */
+
+  #skills { height: 240px; margin-top: var(--space-lg); overflow-y: auto; overscroll-behavior: contain; }
+  .skill-group { margin-top: var(--space-lg); }
+  .skill-group:first-child { margin-top: 0; }
+  .skill-heading {
+    padding: 0 var(--space-md) var(--space-xs);
+    font: var(--mono-caption) var(--mono);
+    line-height: var(--leading-note);
+    letter-spacing: 0.04em;
+    color: var(--faint);
+  }
+  .skill-row {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-row);
+    background: transparent;
+    text-align: left;
+  }
+  .skill-row:hover { background: var(--raised); }
+  .skill-row:active { background: var(--hover); }
+  .skill-row.selected { background: var(--hover); }
+  .skill-row:focus-visible { outline-offset: -2px; }
+  .skill-call {
+    font: var(--mono-key) var(--mono);
+    line-height: var(--leading-content);
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .skill-line {
+    font-size: var(--text-secondary);
+    line-height: var(--leading-secondary);
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .skill-empty {
+    padding: var(--space-lg) var(--space-md);
+    font-size: var(--text-secondary);
+    line-height: var(--leading-secondary);
+    color: var(--muted);
   }
 
   /* Insights page */
@@ -1329,6 +1379,9 @@
   <!-- Insights page -->
   <section class="fade" id="insights" hidden></section>
 
+  <!-- Skills page -->
+  <section class="fade" id="skills" hidden></section>
+
   <!-- Activity page -->
   <section class="activity" id="activity" hidden>
     <div class="controls" id="controls"></div>
@@ -1350,7 +1403,7 @@ var HyperdashModel = (() => {
   const normalizeTheme = (name) => (THEMES.includes(name) ? name : "manila");
   const nextTheme = (name) => THEMES[(THEMES.indexOf(normalizeTheme(name)) + 1) % THEMES.length];
 
-  const PAGE_KEYS = { i: "insights", a: "activity" };
+  const PAGE_KEYS = { i: "insights", a: "activity", k: "skills" };
   const NAMED_KEYS = {
     ArrowUp: "up_arrow", ArrowDown: "down_arrow", ArrowLeft: "left_arrow", ArrowRight: "right_arrow",
     Enter: "return_or_enter", Backspace: "delete_or_backspace",
@@ -1477,6 +1530,36 @@ var HyperdashModel = (() => {
     return { log, bindings, insights, context };
   }
 
+  function normalizeSkills(raw) {
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.groups)) return null;
+    const groups = [];
+    for (const group of raw.groups) {
+      if (!group || !isText(group.name) || !Array.isArray(group.items)) continue;
+      const items = group.items
+        .filter((i) => i && isText(i.call) && isText(i.skill) && isText(i.line))
+        .map((i) => ({ call: i.call, skill: i.skill, line: i.line }));
+      if (items.length > 0) groups.push({ name: group.name, items });
+    }
+    return { groups };
+  }
+
+  function filterSkills(skills, query) {
+    if (!skills || !Array.isArray(skills.groups)) return { groups: [], items: [] };
+    const q = isText(query) ? query.trim().toLowerCase() : "";
+    const groups = [];
+    const items = [];
+    for (const group of skills.groups) {
+      const matched = q
+        ? group.items.filter((i) => i.call.toLowerCase().includes(q) || i.line.toLowerCase().includes(q))
+        : group.items;
+      if (matched.length > 0) {
+        groups.push({ name: group.name, items: matched });
+        items.push(...matched);
+      }
+    }
+    return { groups, items };
+  }
+
   function validatePayload(data) {
     if (!data || typeof data !== "object") return { ok: false, error: "No data was passed to the dashboard." };
     if (!Array.isArray(data.bindings)) return { ok: false, error: "The bindings list is not an array." };
@@ -1486,6 +1569,7 @@ var HyperdashModel = (() => {
       bindings: normalizeBindings(data.bindings),
       log: data.log,
       insights: normalizeInsights(data.insights),
+      skills: normalizeSkills(data.skills),
       health: normalizeHealth(data.health),
     };
   }
@@ -2490,6 +2574,7 @@ var HyperdashModel = (() => {
       if (ctx.highlight !== null) return { type: "highlight", layer: ctx.highlight };
       if (ctx.page === "activity" && ctx.interval != null) return { type: "clearInterval" };
       if (ctx.page === "insights" && ctx.evidence) return { type: "closeEvidence" };
+      if (ctx.page === "skills" && ctx.skillsFilter) return { type: "clearSkillsFilter" };
       if (ctx.page !== null) return { type: "back" };
       if (ctx.selected !== null) return { type: "select", key: null };
       if (ctx.group != null) return { type: "clearGroup" };
@@ -2503,9 +2588,17 @@ var HyperdashModel = (() => {
       // In the day view the arrows walk days (Shift: weeks); everywhere else they walk months as before.
       if (ctx.page === "activity" && ctx.activityMode === "day") return { type: "day", step: event.shiftKey ? step * 7 : step };
       if (event.shiftKey) return { type: "month", step };
-      if (ctx.layer === null && ctx.page !== "insights") return { type: "month", step };
+      if (ctx.layer === null && ctx.page !== "insights" && ctx.page !== "skills") return { type: "month", step };
     }
     if (ctx.page === "insights") return null;
+    if (ctx.page === "skills") {
+      if (name === "ArrowUp") return { type: "moveSkill", step: -1 };
+      if (name === "ArrowDown") return { type: "moveSkill", step: 1 };
+      if (name === "Enter") return { type: "copySkill" };
+      if (name === "Backspace") return { type: "backspaceSkillFilter" };
+      if (name.length === 1) return { type: "typeSkillFilter", char: name };
+      return null;
+    }
 
     const key = NAMED_KEYS[name] || (name.length === 1 ? name.toLowerCase() : "");
     if (ctx.page === "activity" && name === "Home") return { type: "today" };
@@ -2527,7 +2620,7 @@ var HyperdashModel = (() => {
     THEMES, normalizeTheme, nextTheme, fadeState,
     GROUPS, GROUP_LABELS, CATEGORIES, CATEGORY_LABELS, CATEGORY_GROUP, groupOf, groupOfLayer, classifier,
     isValidDate, dateOf, addDays, dayLabel, windowLabel, evidenceFacts, clampDay, dateBounds, dayInMonth, parseDateEntry, monthGrid, moveDate, shortDate, fullDateLabel, INSIGHT_ICONS, insightIcon, moreShortcuts, absSeconds, createContextStore, attribute, findSequences, commandsIn, buildDay, loadArchivedDay, clock,
-    localStamp, isValidTimestamp, stampOrNull, validatePayload, normalizeBindings, normalizeInsights, normalizeHealth,
+    localStamp, isValidTimestamp, stampOrNull, validatePayload, normalizeBindings, normalizeInsights, normalizeSkills, filterSkills, normalizeHealth,
     monthOf, previousMonth, isMonthComplete, compareMonths,
     sumCounts, buildRows, buildActivityFromCombos, validateArchive, createStore, createSession, reconcileNavigation, tabStopsAfter, binTime, compactCount, coverageNote, describeBin,
     formatWhen, describeHealth, aboutLines, routeKey,
@@ -2598,7 +2691,7 @@ const ICON_KEYBOARD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="non
 const ICON_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const ICON_BACK = '<svg width="12" height="12" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg>';
 
-const PAGE_TITLES = { insights: "Insights", activity: "Activity" };
+const PAGE_TITLES = { insights: "Insights", activity: "Activity", skills: "Skills" };
 
 // Activity chart geometry, in SVG user units (the viewBox is 1:1 with the card content).
 const CHART = { width: 326, top: 18, plot: 120, step: 4, strip: 7, height: 172 };
@@ -2611,6 +2704,9 @@ const state = {
   activityMode: "day", day: null, interval: null, focusSec: null, appFilter: null, group: null,
   evidence: null, // the open Insights finding, by its card key
   heldShown: false, // the findings past the five cards, shown on request until the next open
+  skillsFilter: "", // active filter text on the Skills page
+  skillSelected: null, // selected skill call on the Skills page
+  skillCopied: null, // last copied skill call, shown in the status line
 };
 let classify = HyperdashModel.classifier([]);
 let labelByCombo = {};
@@ -2626,6 +2722,7 @@ const store = session.store;
 const contextSession = HyperdashModel.createSession(HyperdashModel.createContextStore);
 const context = contextSession.store;
 let insightsData = null;
+let skillsData = null;
 let health = null;
 let dataError = null;
 let layers = [];
@@ -2851,15 +2948,16 @@ function render(announce = true) {
   }
   $("title").textContent = page ? PAGE_TITLES[page] : inLayer ? LAYER_NAMES[state.layer] || state.layer : "hyperdash";
 
-  // Insights describe one analysis run: show its month and age instead of the month picker.
+  // Insights describe one analysis run; Skills shows its item count in the same quiet right slot.
   const insightsPage = page === "insights";
-  $("month-pill").hidden = insightsPage;
-  $("updated").hidden = !insightsPage || !insightsData?.generated;
-  if (!$("updated").hidden) {
+  const skillsPage = page === "skills";
+  $("month-pill").hidden = insightsPage || skillsPage;
+  $("updated").hidden = !(insightsPage && insightsData?.generated) && !skillsPage;
+  if (insightsPage && insightsData?.generated) {
     // Each card names its own period, so the header carries only the report's age.
     $("updated-label").textContent = `UPDATED ${timeAgo(insightsData.generated).toUpperCase()}`;
   }
-  $("totals").hidden = insightsPage || broken;
+  $("totals").hidden = insightsPage || skillsPage || broken;
   $("keyboard").hidden = page !== null || broken;
 
   // The pill walks days in the Activity day view and months everywhere else. On Activity the whole box is the
@@ -2925,6 +3023,7 @@ function render(announce = true) {
   $("problem").textContent = broken ? `Cannot show the dashboard. ${dataError}` : "";
   $("detail").hidden = !inLayer || broken;
   $("insights").hidden = page !== "insights" || broken;
+  $("skills").hidden = page !== "skills" || broken;
   $("activity").hidden = page !== "activity" || broken;
   if (broken) {
     // Nothing else to draw.
@@ -2933,6 +3032,7 @@ function render(announce = true) {
   }
   if (listed) renderList(inLayer);
   else if (!broken && page === "insights") renderInsights();
+  else if (!broken && page === "skills") renderSkills();
   else if (!broken) renderActivity(am);
   renderStatus(broken);
   if (picker && !am) picker = null; // the picker belongs to Activity; a broken page has none
@@ -2962,8 +3062,27 @@ function renderStatus(broken) {
   const status = $("status");
   status.hidden = broken;
   const line = M.describeHealth({ health, lastEvent: summary.lastEvent, rejected: summary.rejected, now });
-  status.textContent = line.text;
-  status.dataset.level = line.level;
+  if (state.page === "skills") {
+    if (!skillsData) {
+      status.textContent = "INDEX.json missing or invalid — run sync-skills.sh";
+      status.dataset.level = "warn";
+    } else if (state.skillsFilter && state.skillCopied) {
+      status.textContent = `Filter: ${state.skillsFilter} · Copied ${state.skillCopied}`;
+      status.dataset.level = "ok";
+    } else if (state.skillsFilter) {
+      status.textContent = `Filter: ${state.skillsFilter}`;
+      status.dataset.level = "ok";
+    } else if (state.skillCopied) {
+      status.textContent = `Copied ${state.skillCopied}`;
+      status.dataset.level = "ok";
+    } else {
+      status.textContent = "Type to filter · Enter or click to copy";
+      status.dataset.level = "ok";
+    }
+  } else {
+    status.textContent = line.text;
+    status.dataset.level = line.level;
+  }
 
   $("about").hidden = !state.aboutOpen || broken;
   $("about-toggle").setAttribute("aria-expanded", String(state.aboutOpen));
@@ -3824,9 +3943,70 @@ function renderActivity(m) {
   renderPanel(m);
 }
 
+function renderSkills(scrollSelected = false) {
+  const M = HyperdashModel;
+  const box = $("skills");
+  const total = skillsData ? skillsData.groups.reduce((n, g) => n + g.items.length, 0) : 0;
+  const filtered = M.filterSkills(skillsData, state.skillsFilter);
+  if (filtered.items.length === 0) state.skillSelected = null;
+  else if (!filtered.items.some((item) => item.call === state.skillSelected)) state.skillSelected = filtered.items[0].call;
+
+  $("updated-label").textContent = !skillsData ? "0 SKILLS"
+    : state.skillsFilter ? `${filtered.items.length} OF ${total}`
+    : `${total} ${total === 1 ? "SKILL" : "SKILLS"}`;
+
+  if (!skillsData) {
+    box.replaceChildren(element("p", "skill-empty", "Skills index missing or unreadable."));
+    return;
+  }
+  if (filtered.items.length === 0) {
+    box.replaceChildren(element("p", "skill-empty", "No matching skills"));
+    return;
+  }
+  const nodes = filtered.groups.map((group) => {
+    const wrap = element("div", "skill-group");
+    wrap.append(element("h2", "skill-heading", group.name.toUpperCase()));
+    for (const item of group.items) {
+      const selected = item.call === state.skillSelected;
+      const row = element("button", `skill-row tabstop${selected ? " selected" : ""}`);
+      row.dataset.call = item.call;
+      row.tabIndex = tabStops ? 0 : -1;
+      row.setAttribute("aria-pressed", String(selected));
+      row.append(element("span", "skill-call", item.call), element("span", "skill-line", item.line));
+      wrap.append(row);
+    }
+    return wrap;
+  });
+  box.replaceChildren(...nodes);
+  if (scrollSelected && state.skillSelected) {
+    box.querySelector(`.skill-row[data-call="${CSS.escape(state.skillSelected)}"]`)?.scrollIntoView({ block: "nearest" });
+  }
+}
+
+function moveSkill(step) {
+  const { items } = HyperdashModel.filterSkills(skillsData, state.skillsFilter);
+  if (items.length === 0) return;
+  const current = items.findIndex((item) => item.call === state.skillSelected);
+  const next = current < 0 ? 0 : Math.max(0, Math.min(items.length - 1, current + step));
+  if (items[next].call === state.skillSelected) return;
+  state.skillSelected = items[next].call;
+  state.skillCopied = null;
+  render();
+  $("skills").querySelector(`.skill-row[data-call="${CSS.escape(state.skillSelected)}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+function copySkill(call = state.skillSelected) {
+  if (!call) return;
+  state.skillSelected = call;
+  state.skillCopied = call;
+  post({ action: "copy", text: call });
+  render();
+}
+
 function renderFooter() {
   const hints = dataError !== null ? [["esc", "close"]]
     : state.page === "insights" ? [["esc", "back"]]
+    : state.page === "skills" ? [["↑↓", "move"], ["type", "filter"], ["↵", "copy"], ["esc", state.skillsFilter ? "clear" : "back"]]
     : picker ? pickerHints()
     : state.page === "activity" ? activityHints()
     : state.layer === null
@@ -3891,12 +4071,13 @@ function closeLayer() {
     returnToInsights();
     return;
   }
-  Object.assign(state, { layer: null, selected: null, page: null, highlight: null, interval: null, focusSec: null, appFilter: null, group: null, evidence: null });
+  Object.assign(state, { layer: null, selected: null, page: null, highlight: null, interval: null, focusSec: null, appFilter: null, group: null, evidence: null, skillsFilter: "", skillSelected: null, skillCopied: null });
   render();
 }
 
 function openPage(page) {
   state.page = page;
+  if (page === "skills") Object.assign(state, { skillsFilter: "", skillSelected: null, skillCopied: null });
   render();
 }
 
@@ -4148,11 +4329,12 @@ const hyperdash = {
       reconcile(now);
       return finish(result);
     }
-    const checked = HyperdashModel.validatePayload({ bindings: data?.bindings, log: data?.text, insights: data?.insights, health: data?.health });
+    const checked = HyperdashModel.validatePayload({ bindings: data?.bindings, log: data?.text, insights: data?.insights, skills: data?.skills, health: data?.health });
     dataError = checked.ok ? null : checked.error;
     bindings = checked.ok ? checked.bindings : [];
     const result = session.reset(checked.ok ? data : null, now);
     insightsData = checked.ok ? checked.insights : null;
+    skillsData = checked.ok ? checked.skills : null;
     health = checked.ok ? checked.health : null;
     iconVersion += 1;
     iconCache.clear();
@@ -4202,6 +4384,12 @@ const hyperdash = {
     return finish({ ok: true });
   },
 
+  setSkills(skills) {
+    begin();
+    skillsData = HyperdashModel.normalizeSkills(skills);
+    return finish({ ok: true });
+  },
+
   // Status only: never rebuilds list rows. Pieces that quote the status are guarded by their own signatures.
   setHealth(nextHealth) {
     begin();
@@ -4228,6 +4416,7 @@ const hyperdash = {
       layer: null, selected: null, page: null, highlight: null, aboutOpen: false, monthId: months[months.length - 1],
       activityMode: "day", day: HyperdashModel.dateOf(now), interval: null, focusSec: null, appFilter: null, group: null,
       evidence: null, heldShown: false,
+      skillsFilter: "", skillSelected: null, skillCopied: null,
     });
     insightsReturn = null;
     picker = null; // a closed panel keeps no draft
@@ -4307,6 +4496,28 @@ function run(action) {
     case "clearInterval": Object.assign(state, { interval: null, focusSec: null }); render(); break;
     case "clearGroup": state.group = null; render(); break;
     case "closeEvidence": closeEvidence(); break;
+    case "moveSkill": moveSkill(action.step); break;
+    case "copySkill": copySkill(); break;
+    case "typeSkillFilter":
+      state.skillsFilter += action.char;
+      state.skillCopied = null;
+      $("skills").scrollTop = 0;
+      render();
+      break;
+    case "backspaceSkillFilter":
+      if (state.skillsFilter) {
+        state.skillsFilter = state.skillsFilter.slice(0, -1);
+        state.skillCopied = null;
+        $("skills").scrollTop = 0;
+        render();
+      }
+      break;
+    case "clearSkillsFilter":
+      state.skillsFilter = "";
+      state.skillCopied = null;
+      $("skills").scrollTop = 0;
+      render();
+      break;
     default: break;
   }
 }
@@ -4319,6 +4530,7 @@ const keyboardFocused = (node) => Boolean(node?.matches?.("button:focus-visible"
 const rebuiltControl = (node) => node.dataset.action ? [`.seg[data-action="${node.dataset.action}"]`]
   : node.dataset.app ? [`.appchip[data-app="${node.dataset.app}"]`]
   : node.classList.contains("insight") ? [`.insight[data-key="${CSS.escape(node.dataset.key)}"]`]
+  : node.classList.contains("skill-row") ? [`.skill-row[data-call="${CSS.escape(node.dataset.call)}"]`]
   : node.classList.contains("evidence-back") ? [".evidence-back"]
   : node.dataset.evidence ? [`[data-evidence="${CSS.escape(node.dataset.evidence)}"]`, ".evidence-back"]
   : node.id === "theme-button" ? ["#theme-button"]
@@ -4437,6 +4649,11 @@ $("list").addEventListener("click", (event) => {
   if (state.layer === null) openCombo(item.dataset.layer, item.dataset.key);
   else select(item.dataset.key);
 });
+$("skills").addEventListener("click", (event) => {
+  const row = event.target.closest(".skill-row");
+  if (!row) return;
+  copySkill(row.dataset.call);
+});
 $("close").addEventListener("click", () => post({ action: "close" }));
 $("previous-month").addEventListener("click", () => changeMonth(-1));
 $("next-month").addEventListener("click", () => changeMonth(1));
@@ -4524,6 +4741,7 @@ document.addEventListener("keydown", (event) => {
     aboutOpen: state.aboutOpen,
     pickerOpen: picker !== null,
     evidence: state.evidence,
+    skillsFilter: state.skillsFilter,
     activityMode: state.activityMode,
     interval: state.interval,
     layers,

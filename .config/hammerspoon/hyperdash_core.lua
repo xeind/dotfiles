@@ -33,6 +33,27 @@ function R.checkInsights(decoded)
   return true
 end
 
+-- Accepts a decoded skills index: { groups = [{ name, items = [{ call, skill, line }] }] }.
+function R.checkSkills(decoded)
+  if type(decoded) ~= "table" then return false, "INDEX.json is not a JSON object" end
+  if not isArray(decoded.groups) then return false, "INDEX.json groups is not an array" end
+  for _, group in ipairs(decoded.groups) do
+    if type(group) ~= "table" or type(group.name) ~= "string" or not isArray(group.items) then
+      return false, "INDEX.json has an invalid group"
+    end
+    for _, item in ipairs(group.items) do
+      if type(item) ~= "table"
+        or type(item.call) ~= "string"
+        or type(item.skill) ~= "string"
+        or type(item.line) ~= "string"
+      then
+        return false, "INDEX.json has an invalid item"
+      end
+    end
+  end
+  return true
+end
+
 -- Keeps the entries whose layer, key and label are strings and whose app
 -- and site are absent or strings. Returns the valid list and the number of
 -- dropped entries, or nil when `list` is not an array.

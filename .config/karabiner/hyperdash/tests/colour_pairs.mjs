@@ -147,6 +147,12 @@ const RAW = [
   [".bin.selected", "focus", "--accent-soft", [["selected", "--card"]], "ring", 1, 500],
   [".bin:focus-visible", "focus", "--accent-soft", [["focus", "--card"]], "ring", 2, 500],
 
+  // Skills page
+  [".skill-heading", "caption", "--faint", [["rest", "--card"]], "mono", 10, 400],
+  [".skill-call", "content", "--text", ROW, "mono", 11, 400],
+  [".skill-line", "label", "--muted", ROW, "sans", 12, 400],
+  [".skill-empty", "label", "--muted", [["rest", "--card"]], "sans", 12, 400],
+
   // Groups
   [".groupbar button", "mark", "--g-{g}", [["rest", "--card"]], "bar", 8, 500],
   [".groupcap", "caption", "--faint", [["rest", "--card"]], "mono", 10, 400],

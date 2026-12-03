@@ -25,6 +25,7 @@ local M = {}
 local HOME = os.getenv("HOME")
 local PAGE = HOME .. "/.config/karabiner/hyperdash/index.html"
 local BINDINGS = HOME .. "/.config/karabiner/hyperdash/bindings.json"
+local SKILLS = HOME .. "/.agents/skills/INDEX.json"
 local USAGE_LOG = HOME .. "/.local/state/karabiner/usage.log"
 local INSIGHTS = HOME .. "/.local/state/karabiner/insights.json"
 local INSIGHTS_TOOL = HOME .. "/.local/bin/hyperdash-insights" -- `yarn build:insights`
@@ -100,6 +101,7 @@ local insightsAttempt = nil -- identifies the run whose callback may act
 local insightsTimer = nil -- stops a run that outlives INSIGHTS_TIMEOUT
 
 local insightsCache = { key = false, raw = nil, message = nil } -- raw: valid version 2 report
+local skillsCache = { key = false, raw = nil, message = nil } -- raw: valid INDEX.json
 -- summary: the manifest's second line, sent to the page as it is; usage and
 -- context: the cuts from its first line; tailStart; index: the third line (version 2).
 local retentionCache = { key = false, summary = nil, usage = nil, context = nil, tailStart = nil, index = nil }
@@ -127,6 +129,28 @@ local function refreshInsightsCache()
     local raw, message = readInsightsReport()
     insightsCache.raw = raw
     insightsCache.message = raw and nil or message or ("cannot read " .. INSIGHTS)
+  end
+end
+
+local function readSkillsIndex()
+  local raw = readFile(SKILLS)
+  if not raw then return nil end
+  local ok, decoded = pcall(hs.json.decode, raw)
+  if not ok or decoded == nil then return nil, SKILLS .. " is not valid JSON" end
+  local valid, message = reader.checkSkills(decoded)
+  if not valid then return nil, message end
+  return raw
+end
+
+local function refreshSkillsCache()
+  local key = statKey(SKILLS)
+  if key == skillsCache.key then return end
+  skillsCache.key = key
+  skillsCache.raw, skillsCache.message = nil, nil
+  if key then
+    local raw, message = readSkillsIndex()
+    skillsCache.raw = raw
+    skillsCache.message = raw and nil or message or ("cannot read " .. SKILLS)
   end
 end
 
@@ -332,7 +356,7 @@ end
 -- Reconciling the page with the files
 ---------------------------------------------------------------------------
 
-local sent = { bindings = nil, insights = nil, health = nil } -- what the page holds
+local sent = { bindings = nil, insights = nil, skills = nil, health = nil } -- what the page holds
 local APP_FOLDERS = { "/Applications", "/System/Applications", HOME .. "/Applications", "/System/Library/CoreServices" }
 
 -- Bundle ID -> display name, for the context stream. Built from the
@@ -477,9 +501,9 @@ local function resetCode(action, which)
   end
   local health = encodeHealth()
   return string.format(
-    "window.hyperdash.reset({\"generation\":%d,\"bindings\":%s,\"text\":%s,\"offset\":%d,\"archive\":%s,\"insights\":%s,\"health\":%s})",
+    "window.hyperdash.reset({\"generation\":%d,\"bindings\":%s,\"text\":%s,\"offset\":%d,\"archive\":%s,\"insights\":%s,\"skills\":%s,\"health\":%s})",
     action.generation, bindingsCache.json, jsonString(action.text), action.offset,
-    action.archive or "null", insightsCache.raw or "null", health
+    action.archive or "null", insightsCache.raw or "null", skillsCache.raw or "null", health
   ), health
 end
 
@@ -506,6 +530,7 @@ local heldContextFrom = nil
 local function runSync(forceHealth, done)
   refreshBindingsCache()
   refreshInsightsCache()
+  refreshSkillsCache()
   -- One manifest for the whole pass, so both streams agree on it.
   local retention = refreshRetentionCache()
 
@@ -515,6 +540,7 @@ local function runSync(forceHealth, done)
     end
     local health = encodeHealth()
     local insights = insightsCache.raw
+    local skills = skillsCache.raw
     if sent.bindings ~= bindingsCache.json then
       sent.bindings, sent.health = bindingsCache.json, health
       send("window.hyperdash.setBindings(" .. bindingsCache.json .. "," .. health .. ")", function(result)
@@ -526,6 +552,13 @@ local function runSync(forceHealth, done)
       sent.insights, sent.health = insights or false, health
       send("window.hyperdash.setInsights(" .. (insights or "null") .. "," .. health .. ")", function(result)
         if not isOk(result) then sent.insights = nil end
+        afterCall(result)
+      end)
+    end
+    if sent.skills ~= (skills or false) then
+      sent.skills = skills or false
+      send("window.hyperdash.setSkills(" .. (skills or "null") .. ")", function(result)
+        if not isOk(result) then sent.skills = nil end
         afterCall(result)
       end)
     end
@@ -587,8 +620,8 @@ local function runSync(forceHealth, done)
           if action.kind == "reset" and which == "usage" then
             heldRetention = action.archive and retention or nil
             heldIndex = action.archive and retention.index and { index = retention.index, usage = retention.usage, context = retention.context } or nil
-            -- The reset carried bindings, insights and health with it.
-            sent.bindings, sent.insights = bindingsCache.json, insightsCache.raw or false
+            -- The reset carried bindings, insights, skills and health with it.
+            sent.bindings, sent.insights, sent.skills = bindingsCache.json, insightsCache.raw or false, skillsCache.raw or false
             sent.health = healthSent
           end
           adoptHeight(result)
@@ -971,6 +1004,9 @@ local function create()
       if type(name) == "string" and THEMES[name] then hs.settings.set(THEME_KEY, name) end
     elseif message.body.action == "day" then
       answerDay(message.body.date, message.body.id)
+    elseif message.body.action == "copy" then
+      local text = message.body.text
+      if type(text) == "string" and #text > 0 then hs.pasteboard.setContents(text) end
     elseif message.body.action == "resize" then
       height = message.body.height
       if open then place() end
@@ -1008,7 +1044,7 @@ local function create()
       send("window.hyperdash.setTheme(" .. jsonString(savedTheme()) .. ")")
       logState = reader.newState()
       ctxState = reader.newState()
-      sent.bindings, sent.insights, sent.health = nil, nil, nil
+      sent.bindings, sent.insights, sent.skills, sent.health = nil, nil, nil, nil
       requestSync()
       local callbacks = recoveryCallbacks
       recoveryCallbacks = {}

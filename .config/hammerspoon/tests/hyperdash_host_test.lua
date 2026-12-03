@@ -1529,6 +1529,76 @@ do
   check("day: a request during a reset reads the manifest of that reset", day and day.id == 9 and day.usage == OLD:sub(1, 24), day and tostring(day.usage))
 end
 
+---------------------------------------------------------------------------
+-- 16. Skills index cache (missing, bad, changed on open) and copy handler
+---------------------------------------------------------------------------
+do
+  local home = freshHome("skills")
+  local p = paths(home)
+  local skillsDir = home .. "/.agents/skills"
+  local skillsPath = skillsDir .. "/INDEX.json"
+  os.execute("mkdir -p " .. skillsDir)
+  write(p.bindings, GOOD_BINDINGS)
+  write(p.log, "2026-10-15T10:00:00 b x\n")
+
+  local function skillsCalls(env)
+    local out = {}
+    for _, c in ipairs(env.page.calls) do if c.method == "setSkills" then out[#out + 1] = c end end
+    return out
+  end
+
+  local SKILLS_V1 = '{"groups":[{"name":"Think","items":[{"call":"/think handoff","skill":"think","line":"A handoff document"}]}]}'
+  local SKILLS_V2 = '{"groups":[{"name":"Think","items":[{"call":"/think handoff","skill":"think","line":"A handoff document"},{"call":"/think better","skill":"think","line":"Deeper prompt"}]}]}'
+
+  -- Missing INDEX.json: reset carries null, page holds nil.
+  local env = startPanel(home)
+  check("skills missing: reset carries nil", firstReset(env).skills == nil)
+  check("skills missing: no extra setSkills call", #skillsCalls(env) == 0, #skillsCalls(env))
+  check("skills missing: page holds nil", env.page.skills == nil)
+
+  -- Bad JSON written before next open: page stays nil, no error.
+  write(skillsPath, "{bad json")
+  toggle(env) -- open
+  check("skills bad json: page stays nil", env.page.skills == nil)
+  check("skills bad json: no script errors", (env.scriptErrors or 0) == 0, env.scriptErrors)
+  toggle(env) -- close
+
+  -- Valid JSON with bad schema: rejected, page stays nil.
+  write(skillsPath, '{"groups":"not-an-array"}')
+  toggle(env) -- open
+  check("skills bad schema: page stays nil", env.page.skills == nil)
+  toggle(env) -- close
+
+  -- Valid INDEX.json written between opens: setSkills pushes it on open.
+  write(skillsPath, SKILLS_V1)
+  toggle(env) -- open
+  check("skills valid: pushed on open", env.page.skills ~= nil and #env.page.skills.groups == 1 and env.page.skills.groups[1].items[1].call == "/think handoff")
+  local countAfterFirst = #skillsCalls(env)
+  check("skills valid: setSkills called once", countAfterFirst == 1, countAfterFirst)
+  toggle(env) -- close
+
+  -- Re-open without changing INDEX.json: cached, no second setSkills call.
+  toggle(env) -- open
+  check("skills unchanged: not resent on open", #skillsCalls(env) == countAfterFirst, #skillsCalls(env))
+  toggle(env) -- close
+
+  -- Changed INDEX.json on disk: pushed on next open.
+  write(skillsPath, SKILLS_V2)
+  toggle(env) -- open
+  check("skills changed: updated on open", env.page.skills ~= nil and #env.page.skills.groups[1].items == 2)
+  check("skills changed: setSkills called again", #skillsCalls(env) == countAfterFirst + 1, #skillsCalls(env))
+
+  -- Copy message sets pasteboard without touching focus.
+  local focusedBefore = env.focused
+  env.controller.callback({ body = { action = "copy", text = "/think handoff" } })
+  check("copy: sets pasteboard", env.clipboard == "/think handoff", env.clipboard)
+  check("copy: never calls focus", env.focused == focusedBefore, env.focused - focusedBefore)
+  env.controller.callback({ body = { action = "copy", text = "" } })
+  env.controller.callback({ body = { action = "copy", text = 42 } })
+  check("copy: ignores empty or non-string", #env.clipboardCalls == 1, #env.clipboardCalls)
+  toggle(env) -- close
+end
+
 os.execute("rm -rf " .. SCRATCH)
 report[#report + 1] = string.format("passed=%d failed=%d", passed, failed)
 return table.concat(report, "\n")

@@ -27,6 +27,8 @@ function sandbox.new(options)
     focused = 0,
     log = {},
     alerts = {},
+    clipboard = nil,
+    clipboardCalls = {},
     runningApps = {},
     settings = options.settings or {},
     installed = {},
@@ -132,7 +134,7 @@ function sandbox.new(options)
   ---------------------------------------------------------------- fake page
   -- A model of window.hyperdash for the host tests. env.respond(code) returns
   -- what the page would answer; env.flush() answers every pending call.
-  local page = { generation = nil, offset = 0, text = "", bindings = nil, insights = nil, health = nil,
+  local page = { generation = nil, offset = 0, text = "", bindings = nil, insights = nil, skills = nil, health = nil,
                  calls = {}, mode = {}, ctx = { generation = nil, offset = 0, text = "" } }
   env.page = page
   -- The page API, read from index.html: window.hyperdash has exactly these
@@ -140,7 +142,7 @@ function sandbox.new(options)
   -- is a ReferenceError or TypeError in the page, which evaluateJavaScript
   -- reports as WKErrorDomain code 4.
   local PAGE_METHODS = { reset = true, append = true, setBindings = true, setApps = true,
-                         setInsights = true, setHealth = true, open = true, tick = true, setTheme = true, hostReady = true,
+                         setInsights = true, setSkills = true, setHealth = true, open = true, tick = true, setTheme = true, hostReady = true,
                          loadDay = true }
   local JS_ERROR = { code = 4, domain = "WKErrorDomain" }
   -- Returns the page's answer and, for a script error, the error table.
@@ -192,7 +194,7 @@ function sandbox.new(options)
       if page.mode.rejectReset then return { ok = false, reason = "generation", offset = page.offset } end
       if page.mode.rejectArchive and a.archive then return { ok = false, reason = "archive", offset = page.offset } end
       page.generation, page.offset, page.text, page.archive = a.generation, a.offset, a.text, a.archive
-      page.bindings, page.insights, page.health = a.bindings, a.insights, a.health
+      page.bindings, page.insights, page.skills, page.health = a.bindings, a.insights, a.skills, a.health
       return { ok = true, generation = a.generation, offset = a.offset, height = 600 }
     elseif method == "append" then
       if page.mode.rejectAppendOnce then
@@ -216,6 +218,9 @@ function sandbox.new(options)
     elseif method == "setInsights" then
       page.insights, page.health = list[1] or nil, list[2]
       return { ok = true, height = 600 }
+    elseif method == "setSkills" then
+      page.skills = list[1] or nil
+      return { ok = true, height = 600 }
     elseif method == "setHealth" then
       page.health = a
       return { ok = true, height = 600 }
@@ -238,7 +243,7 @@ function sandbox.new(options)
   function env.finishReload()
     page.mode.dead = false
     page.generation, page.offset, page.text = nil, 0, ""
-    page.bindings, page.insights, page.health = nil, nil, nil
+    page.bindings, page.insights, page.skills, page.health = nil, nil, nil, nil
     page.ctx = { generation = nil, offset = 0, text = "" }
     page.apps, page.icons = nil, nil
     page.theme = nil
@@ -294,6 +299,13 @@ function sandbox.new(options)
       set = function(key, value) env.settings[key] = value end,
     },
     alert = { show = function(message) env.alerts[#env.alerts + 1] = message end },
+    pasteboard = {
+      setContents = function(text)
+        env.clipboard = text
+        env.clipboardCalls[#env.clipboardCalls + 1] = text
+        return true
+      end,
+    },
     drawing = { windowLevels = { floating = 3 } },
     application = {
       runningApplications = function() return env.runningApps end,

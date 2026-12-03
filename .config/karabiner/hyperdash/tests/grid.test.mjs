@@ -105,7 +105,7 @@ test("rows and pages sit on the 4 px rhythm, and boxes, text and lines on the 2x
     }
 
     // The fixture the probe leaves loaded, opened on every page and state in every theme.
-    const scenes = { overview: [], layer: ["v"], layer_selected: ["v", "j"], activity: ["a"], activity_bin: ["a", "bin"], activity_month: ["a", "Enter"], insights: ["i"], insights_evidence: ["i", "evidence"] };
+    const scenes = { overview: [], layer: ["v"], layer_selected: ["v", "j"], activity: ["a"], activity_bin: ["a", "bin"], activity_month: ["a", "Enter"], insights: ["i"], insights_evidence: ["i", "evidence"], skills: ["k"] };
     for (const theme of ["manila", "kozo", "nightingale", "blueprint"]) {
       for (const [scene, steps] of Object.entries(scenes)) {
         await page.evaluate(({ theme, steps }) => {
