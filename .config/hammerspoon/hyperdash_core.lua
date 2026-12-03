@@ -54,6 +54,14 @@ function R.checkSkills(decoded)
   return true
 end
 
+-- Accepts a decoded skill usage report: { version = 1, skills = { [name] = { typed = {}, auto = {} } } }.
+function R.checkUsage(decoded)
+  if type(decoded) ~= "table" then return false, "USAGE.json is not a JSON object" end
+  if decoded.version ~= 1 then return false, "USAGE.json is version " .. tostring(decoded.version) .. ", expected 1" end
+  if type(decoded.skills) ~= "table" then return false, "USAGE.json skills is not an object" end
+  return true
+end
+
 -- Keeps the entries whose layer, key and label are strings and whose app
 -- and site are absent or strings. Returns the valid list and the number of
 -- dropped entries, or nil when `list` is not an array.

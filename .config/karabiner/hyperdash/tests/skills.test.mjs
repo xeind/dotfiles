@@ -64,7 +64,24 @@ test("skills model: normalizeSkills, filterSkills, and routeKey", () => {
   assert.deepEqual(plain(M.routeKey({ ...onSkills, skillsFilter: "han" }, { key: "Escape" })), { type: "clearSkillsFilter" });
   assert.deepEqual(plain(M.routeKey(onSkills, { key: "ArrowRight" })), { type: "stepSkillGroup", step: 1 });
   assert.deepEqual(plain(M.routeKey(onSkills, { key: "ArrowLeft" })), { type: "stepSkillGroup", step: -1 });
+  assert.deepEqual(plain(M.routeKey(onSkills, { key: "s", ctrlKey: true })), { type: "cycleSkillSort" });
   assert.equal(M.routeKey({ ...onSkills, skillInputFocused: true }, { key: "ArrowLeft" }), null);
+
+  assert.equal(M.normalizeSkillUsage(null), null);
+  assert.equal(M.normalizeSkillUsage({ version: 2, skills: {} }), null);
+  const usage = M.normalizeSkillUsage({
+    version: 1,
+    skills: {
+      handoff: { typed: { "2026-10-15": 3, "2026-10-01": 1 }, auto: { "2026-10-15": 2 } },
+    },
+  });
+  const sum = M.summarizeSkillUsage(usage, "handoff", "2026-10-15T15:00:00");
+  assert.equal(sum.total, 6);
+  assert.equal(sum.typed, 4);
+  assert.equal(sum.auto, 2);
+  assert.equal(sum.weeks.length, 12);
+  assert.equal(sum.weeks[11].total, 5);
+  assert.equal(sum.weeks[9].total, 1);
 });
 
 const PROBE = `(() => {
@@ -179,18 +196,46 @@ const PROBE = `(() => {
   press("Escape");
   const titleAfterEsc1 = document.getElementById("title").textContent;
   const countAfterEsc1 = document.querySelectorAll(".skill-row").length;
+
+  // Usage missing: no .skill-count rendered; setting usage shows 12-week strip + count at the same height.
+  const countsWithoutUsage = document.querySelectorAll(".skill-count").length;
+  hyperdash.setSkillUsage({
+    version: 1,
+    skills: {
+      think: { typed: { "2026-10-15": 4 }, auto: { "2026-10-14": 2 } },
+    },
+  });
+  const hWithUsage = document.body.scrollHeight;
+  const countsWithUsage = document.querySelectorAll(".skill-count").length;
+  const weeksInFirstRow = document.querySelectorAll(".skill-row .skill-wk").length;
+  const statusWithUsage = document.getElementById("status").textContent;
+
+  // Sort toggle via Ctrl+S: name -> most -> never -> name (footer stays <= 326 px).
+  const sortBtn = () => document.querySelector('#footer button[data-page="skillSort"]');
+  const sortInitial = sortBtn()?.textContent;
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "s", ctrlKey: true, bubbles: true }));
+  const sortMost = sortBtn()?.textContent;
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "s", ctrlKey: true, bubbles: true }));
+  const sortNever = sortBtn()?.textContent;
+  const footerWidthNever = Math.max(footer.scrollWidth, footer.getBoundingClientRect().width);
+  const countNeverThink = document.querySelectorAll(".skill-row").length;
+  sortBtn().click();
+  const sortBackName = sortBtn()?.textContent;
+
   press("Escape");
   const titleAfterEsc2 = document.getElementById("title").textContent;
 
   document.getElementById("probe-out").textContent = JSON.stringify({
-    title, heights: { hMissing, hZero, hOne, hSixty, hFiltered, hNoMatch },
+    title, heights: { hMissing, hZero, hOne, hSixty, hFiltered, hNoMatch, hWithUsage },
     statusMissing, emptyMissing, emptyZero, countOne, countSixty,
-    twoLine, rowWidth, hOverflows, footerWidthBack, footerWidthClear, footerBoxWidth,
+    twoLine, rowWidth, hOverflows, footerWidthBack, footerWidthClear, footerWidthNever, footerBoxWidth,
     selectedAfterDown, copiedByEnter, statusAfterEnter, badgeAfterEnter,
     activeTabInitial, countGroupThink, activeTabUI, countGroupUI,
     copiedByClick, statusAfterClick, inputValFiltered,
     filteredCalls, statusFiltered, countFiltered, statusAfterBackspace, noMatchText,
     titleAfterEsc1, countAfterEsc1, titleAfterEsc2,
+    countsWithoutUsage, countsWithUsage, weeksInFirstRow, statusWithUsage,
+    sortInitial, sortMost, sortNever, countNeverThink, sortBackName,
   });
 })();`;
 
@@ -244,4 +289,15 @@ test("skills page DOM: fixed height, two-line rows, filter, copy, Esc order, foo
   assert.equal(out.titleAfterEsc1, "Skills");
   assert.equal(out.countAfterEsc1, 2);
   assert.equal(out.titleAfterEsc2, "hyperdash");
+
+  assert.equal(out.countsWithoutUsage, 0);
+  assert.equal(out.countsWithUsage, 2);
+  assert.equal(out.weeksInFirstRow, 24); // 12 weeks * 2 visible rows
+  assert.equal(out.statusWithUsage, "6 uses · 4 typed · 2 auto");
+  assert.match(out.sortInitial, /name/i);
+  assert.match(out.sortMost, /most/i);
+  assert.match(out.sortNever, /never/i);
+  assert.equal(out.countNeverThink, 0);
+  assert.match(out.sortBackName, /name/i);
+  assert.ok(out.footerWidthNever <= 326, `Skills footer (NEVER) ${out.footerWidthNever} px exceeded 326 px`);
 });

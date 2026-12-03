@@ -764,7 +764,7 @@
     background: var(--raised);
     border: 1px solid var(--line);
     font: var(--mono-label) var(--mono);
-    letter-spacing: 0;
+    letter-spacing: 0.02em;
     white-space: nowrap;
     overflow: hidden;
     color: var(--soft);
@@ -783,7 +783,34 @@
   .skill-dot.g-capture { background: var(--g-capture); }
   .skill-dot.g-system { background: var(--g-system); }
 
-  #skills { height: 408px; margin-top: var(--space-md); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  .skill-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    height: var(--control-xs);
+    margin-top: var(--space-md);
+    padding: 0;
+    font: var(--mono-caption) var(--mono);
+    line-height: var(--leading-content);
+    letter-spacing: 0.04em;
+    color: var(--faint);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .skill-legend.empty { visibility: hidden; }
+  .skill-legend-group { display: inline-flex; align-items: center; gap: var(--space-md); }
+  .skill-legend-item { display: inline-flex; align-items: center; gap: var(--space-xs); }
+  .skill-legend-scale { display: inline-flex; align-items: center; gap: var(--space-xs); }
+  .skill-legend-swatches { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+  .skill-swatch { width: 6px; height: 6px; border-radius: 999px; display: inline-block; }
+  .skill-swatch.q0 { background: var(--q0); }
+  .skill-swatch.q1 { background: var(--q1); }
+  .skill-swatch.q2 { background: var(--q2); }
+  .skill-swatch.q3 { background: var(--q3); }
+  .skill-swatch.q4 { background: var(--q4); }
+
+  #skills { height: 388px; margin-top: var(--space-xs); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
   .skill-group { margin-top: var(--space-lg); min-width: 0; max-width: 100%; }
   .skill-group:first-child { margin-top: 0; }
   .skill-heading {
@@ -806,7 +833,7 @@
     min-width: 0;
     max-width: 100%;
     overflow: hidden;
-    padding: var(--space-md) var(--space-lg);
+    padding: var(--space-md);
     border-radius: var(--radius-row);
     background: transparent;
     text-align: left;
@@ -817,7 +844,7 @@
   .skill-row:focus-visible { outline-offset: -2px; }
   .skill-top {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-sm);
     width: 100%;
@@ -849,12 +876,57 @@
     color: var(--up);
     font-weight: 500;
   }
+  .skill-usage {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+  .skill-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    height: 10px;
+  }
+  .skill-wk {
+    width: 4px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--line);
+  }
+  .skill-wk.t1 { background: color-mix(in oklab, var(--g-launch) 34%, var(--card)); }
+  .skill-wk.t2 { background: color-mix(in oklab, var(--g-launch) 56%, var(--card)); }
+  .skill-wk.t3 { background: color-mix(in oklab, var(--g-launch) 78%, var(--card)); }
+  .skill-wk.t4 { background: var(--g-launch); }
+  .skill-wk.a1 { background: color-mix(in oklab, var(--g-navigate) 34%, var(--card)); }
+  .skill-wk.a2 { background: color-mix(in oklab, var(--g-navigate) 56%, var(--card)); }
+  .skill-wk.a3 { background: color-mix(in oklab, var(--g-navigate) 78%, var(--card)); }
+  .skill-wk.a4 { background: var(--g-navigate); }
+  .skill-count {
+    min-width: 28px;
+    height: var(--control-xs);
+    padding: 0 var(--space-xs);
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: var(--mono-label) var(--mono);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .skill-count.q0 { background: var(--q0); color: var(--q0t); }
+  .skill-count.q1 { background: var(--q1); color: var(--q1t); }
+  .skill-count.q2 { background: var(--q2); color: var(--q2t); }
+  .skill-count.q3 { background: var(--q3); color: var(--q3t); }
+  .skill-count.q4 { background: var(--q4); color: var(--q4t); }
   .skill-line {
     width: 100%;
     min-width: 0;
     font-size: var(--text-secondary);
     line-height: var(--leading-secondary);
     color: var(--muted);
+    text-wrap: pretty;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -1514,6 +1586,19 @@
       </button>
     </div>
     <div class="skill-tabs" id="skill-tabs" role="toolbar" aria-label="Skill groups"></div>
+    <div class="skill-legend empty" id="skill-legend" aria-hidden="true">
+      <span class="skill-legend-group">
+        <span class="skill-legend-item"><span class="skill-dot g-launch"></span>TYPED</span>
+        <span class="skill-legend-item"><span class="skill-dot g-navigate"></span>AUTO</span>
+      </span>
+      <span class="skill-legend-scale">
+        <span>LESS</span>
+        <span class="skill-legend-swatches">
+          <i class="skill-swatch q0"></i><i class="skill-swatch q1"></i><i class="skill-swatch q2"></i><i class="skill-swatch q3"></i><i class="skill-swatch q4"></i>
+        </span>
+        <span>MORE</span>
+      </span>
+    </div>
     <div class="fade" id="skills"></div>
   </section>
 
@@ -1696,6 +1781,55 @@ var HyperdashModel = (() => {
     return { groups, items };
   }
 
+  const SKILL_SORTS = ["name", "most", "never"];
+
+  function normalizeSkillUsage(raw) {
+    if (!raw || typeof raw !== "object" || raw.version !== 1 || !raw.skills || typeof raw.skills !== "object") return null;
+    const skills = {};
+    for (const [name, entry] of Object.entries(raw.skills)) {
+      if (!isText(name) || !entry || typeof entry !== "object") continue;
+      const cleanBucket = (bucket) => {
+        const out = {};
+        if (!bucket || typeof bucket !== "object") return out;
+        for (const [day, count] of Object.entries(bucket)) {
+          if (isValidDate(day) && Number.isInteger(count) && count > 0) out[day] = count;
+        }
+        return out;
+      };
+      skills[name] = { typed: cleanBucket(entry.typed), auto: cleanBucket(entry.auto) };
+    }
+    return { version: 1, skills };
+  }
+
+  function summarizeSkillUsage(usage, skillName, now) {
+    const emptyWeeks = Array.from({ length: 12 }, () => ({ total: 0, typed: 0, auto: 0 }));
+    if (!usage || !usage.skills) return { total: 0, typed: 0, auto: 0, weeks: emptyWeeks };
+    const entry = usage.skills[skillName];
+    if (!entry) return { total: 0, typed: 0, auto: 0, weeks: emptyWeeks };
+    const today = dateOf(now);
+    const todayMs = Date.parse(`${today}T00:00:00Z`);
+    let typed = 0;
+    let auto = 0;
+    const weeks = Array.from({ length: 12 }, () => ({ total: 0, typed: 0, auto: 0 }));
+    for (const [kind, bucket] of [["typed", entry.typed], ["auto", entry.auto]]) {
+      for (const [day, count] of Object.entries(bucket)) {
+        if (kind === "typed") typed += count; else auto += count;
+        const diffDays = Math.floor((todayMs - Date.parse(`${day}T00:00:00Z`)) / 86400000);
+        if (diffDays >= 0 && diffDays < 84) {
+          const idx = 11 - Math.floor(diffDays / 7);
+          weeks[idx][kind] += count;
+          weeks[idx].total += count;
+        }
+      }
+    }
+    return { total: typed + auto, typed, auto, weeks };
+  }
+
+  function skillHeatStep(count, max) {
+    if (!count || count <= 0) return 0;
+    return 1 + Math.min(3, Math.floor(Math.sqrt(count / Math.max(1, max)) * 4));
+  }
+
   function validatePayload(data) {
     if (!data || typeof data !== "object") return { ok: false, error: "No data was passed to the dashboard." };
     if (!Array.isArray(data.bindings)) return { ok: false, error: "The bindings list is not an array." };
@@ -1706,6 +1840,7 @@ var HyperdashModel = (() => {
       log: data.log,
       insights: normalizeInsights(data.insights),
       skills: normalizeSkills(data.skills),
+      skillUsage: normalizeSkillUsage(data.skillUsage),
       health: normalizeHealth(data.health),
     };
   }
@@ -2696,6 +2831,9 @@ var HyperdashModel = (() => {
   // Keys. Returns an action for the page to run, or null to leave the event to the browser.
   // ctx: { page, layer, highlight, selected, aboutOpen, layers, heatHas(key), controlFocused }.
   function routeKey(ctx, event) {
+    if (ctx.page === "skills" && event.ctrlKey && !event.metaKey && !event.altKey && event.key?.toLowerCase() === "s") {
+      return { type: "cycleSkillSort" };
+    }
     if (event.metaKey || event.ctrlKey || event.altKey) return null;
     const name = event.key;
 
@@ -2760,7 +2898,7 @@ var HyperdashModel = (() => {
     THEMES, normalizeTheme, nextTheme, fadeState,
     GROUPS, GROUP_LABELS, CATEGORIES, CATEGORY_LABELS, CATEGORY_GROUP, groupOf, groupOfLayer, classifier,
     isValidDate, dateOf, addDays, dayLabel, windowLabel, evidenceFacts, clampDay, dateBounds, dayInMonth, parseDateEntry, monthGrid, moveDate, shortDate, fullDateLabel, INSIGHT_ICONS, insightIcon, moreShortcuts, absSeconds, createContextStore, attribute, findSequences, commandsIn, buildDay, loadArchivedDay, clock,
-    localStamp, isValidTimestamp, stampOrNull, validatePayload, normalizeBindings, normalizeInsights, normalizeSkills, filterSkills, normalizeHealth,
+    localStamp, isValidTimestamp, stampOrNull, validatePayload, normalizeBindings, normalizeInsights, normalizeSkills, filterSkills, SKILL_SORTS, normalizeSkillUsage, summarizeSkillUsage, skillHeatStep, normalizeHealth,
     monthOf, previousMonth, isMonthComplete, compareMonths,
     sumCounts, buildRows, buildActivityFromCombos, validateArchive, createStore, createSession, reconcileNavigation, tabStopsAfter, binTime, compactCount, coverageNote, describeBin,
     formatWhen, describeHealth, aboutLines, routeKey,
@@ -2846,6 +2984,7 @@ const state = {
   heldShown: false, // the findings past the five cards, shown on request until the next open
   skillsFilter: "", // active filter text on the Skills page
   skillGroup: null, // active group tab on the Skills page (null = all)
+  skillSort: "name", // sort mode on the Skills page: name | most | never
   skillSelected: null, // selected skill call on the Skills page
   skillCopied: null, // last copied skill call, shown in the row badge and status line
 };
@@ -2864,6 +3003,7 @@ const contextSession = HyperdashModel.createSession(HyperdashModel.createContext
 const context = contextSession.store;
 let insightsData = null;
 let skillsData = null;
+let skillUsageData = null;
 let health = null;
 let dataError = null;
 let layers = [];
@@ -3215,6 +3355,13 @@ function renderStatus(broken) {
       status.dataset.level = "ok";
     } else if (state.skillCopied) {
       status.textContent = `Copied ${state.skillCopied}`;
+      status.dataset.level = "ok";
+    } else if (skillUsageData && state.skillSelected) {
+      const skillName = state.skillSelected.replace(/^\//, "").split(" ")[0];
+      const u = M.summarizeSkillUsage(skillUsageData, skillName, now);
+      status.textContent = u.total === 0
+        ? "Never used"
+        : `${u.total} ${u.total === 1 ? "use" : "uses"} · ${u.typed} typed · ${u.auto} auto`;
       status.dataset.level = "ok";
     } else {
       status.textContent = "";
@@ -4095,6 +4242,52 @@ function skillCallParts(call) {
   return [call.slice(0, cut), call.slice(cut + 1)];
 }
 
+function skillUsageMap() {
+  const M = HyperdashModel;
+  const map = new Map();
+  let maxTotal = 1;
+  let maxWeek = 1;
+  if (!skillUsageData || !skillsData) return { map, maxTotal, maxWeek };
+  const now = currentNow();
+  for (const group of skillsData.groups) {
+    for (const item of group.items) {
+      if (map.has(item.skill)) continue;
+      const u = M.summarizeSkillUsage(skillUsageData, item.skill, now);
+      map.set(item.skill, u);
+      if (u.total > maxTotal) maxTotal = u.total;
+      for (const w of u.weeks) if (w.total > maxWeek) maxWeek = w.total;
+    }
+  }
+  return { map, maxTotal, maxWeek };
+}
+
+function visibleSkills() {
+  const M = HyperdashModel;
+  const activeFilterGroup = state.skillsFilter ? null : state.skillGroup;
+  const filtered = M.filterSkills(skillsData, state.skillsFilter, activeFilterGroup);
+  const { map, maxTotal, maxWeek } = skillUsageMap();
+  const sortMode = state.skillSort;
+  const groups = [];
+  const items = [];
+  for (const group of filtered.groups) {
+    let list = [...group.items];
+    if (sortMode === "never" && skillUsageData) {
+      list = list.filter((item) => (map.get(item.skill)?.total || 0) === 0);
+    } else if (sortMode === "most" && skillUsageData) {
+      list.sort((a, b) => {
+        const ua = map.get(a.skill) || { total: 0, typed: 0 };
+        const ub = map.get(b.skill) || { total: 0, typed: 0 };
+        return ub.total - ua.total || ub.typed - ua.typed || a.call.localeCompare(b.call);
+      });
+    }
+    if (list.length > 0) {
+      groups.push({ name: group.name, items: list });
+      items.push(...list);
+    }
+  }
+  return { groups, items, map, maxTotal, maxWeek };
+}
+
 function renderSkills(scrollSelected = false) {
   const M = HyperdashModel;
   const box = $("skills");
@@ -4102,19 +4295,18 @@ function renderSkills(scrollSelected = false) {
   const input = $("skill-input");
   if (input.value !== state.skillsFilter) input.value = state.skillsFilter;
   $("skill-clear").hidden = !state.skillsFilter;
+  $("skill-legend").classList.toggle("empty", !skillUsageData);
 
   const groupsAll = skillsData?.groups || [];
   if (groupsAll.length === 0) state.skillGroup = null;
   else if (!state.skillGroup || !groupsAll.some((g) => g.name === state.skillGroup)) state.skillGroup = groupsAll[0].name;
   const total = groupsAll.reduce((n, g) => n + g.items.length, 0);
-  // Empty search browses the active tab; typing searches across every group so nothing is hidden.
-  const activeFilterGroup = state.skillsFilter ? null : state.skillGroup;
-  const filtered = M.filterSkills(skillsData, state.skillsFilter, activeFilterGroup);
-  if (filtered.items.length === 0) state.skillSelected = null;
-  else if (!filtered.items.some((item) => item.call === state.skillSelected)) state.skillSelected = filtered.items[0].call;
+  const { groups, items, map, maxTotal, maxWeek } = visibleSkills();
+  if (items.length === 0) state.skillSelected = null;
+  else if (!items.some((item) => item.call === state.skillSelected)) state.skillSelected = items[0].call;
 
   $("updated-label").textContent = !skillsData ? "0 SKILLS"
-    : state.skillsFilter ? `${filtered.items.length} OF ${total}`
+    : (state.skillsFilter || state.skillSort === "never") ? `${items.length} OF ${total}`
     : `${total} ${total === 1 ? "SKILL" : "SKILLS"}`;
 
   // Per-tab group bar: Code, Verify, Think, Write, UI, Other, each with its count.
@@ -4133,12 +4325,12 @@ function renderSkills(scrollSelected = false) {
     box.replaceChildren(element("p", "skill-empty", "Skills index missing or unreadable."));
     return;
   }
-  if (filtered.items.length === 0) {
+  if (items.length === 0) {
     box.replaceChildren(element("p", "skill-empty", "No matching skills"));
     return;
   }
   const showHeadings = Boolean(state.skillsFilter);
-  const nodes = filtered.groups.map((group) => {
+  const nodes = groups.map((group) => {
     const wrap = element("div", "skill-group");
     if (showHeadings) {
       const heading = element("h2", "skill-heading");
@@ -4165,8 +4357,26 @@ function renderSkills(scrollSelected = false) {
         callEl.append(element("span", "skill-stem", stem));
       }
       top.append(callEl);
-      if (copied) top.append(element("span", "skill-badge copied", "COPIED"));
-      else if (selected) top.append(element("span", "skill-badge", "↵"));
+
+      if (copied) {
+        top.append(element("span", "skill-badge copied", "COPIED"));
+      } else if (skillUsageData) {
+        const u = map.get(item.skill) || { total: 0, typed: 0, auto: 0, weeks: Array.from({ length: 12 }, () => ({ total: 0, typed: 0, auto: 0 })) };
+        const usageEl = element("span", "skill-usage");
+        const strip = element("span", "skill-strip");
+        strip.setAttribute("aria-hidden", "true");
+        for (const w of u.weeks) {
+          const step = M.skillHeatStep(w.total, maxWeek);
+          const kind = step === 0 ? "" : (w.typed >= w.auto ? ` t${step}` : ` a${step}`);
+          strip.append(element("span", `skill-wk${kind}`));
+        }
+        const q = M.skillHeatStep(u.total, maxTotal);
+        const countEl = element("span", `skill-count q${q}`, String(u.total));
+        usageEl.append(strip, countEl);
+        top.append(usageEl);
+      } else if (selected) {
+        top.append(element("span", "skill-badge", "↵"));
+      }
 
       row.append(top, element("span", "skill-line", item.line));
       wrap.append(row);
@@ -4177,6 +4387,15 @@ function renderSkills(scrollSelected = false) {
   if (scrollSelected && state.skillSelected) {
     box.querySelector(`.skill-row[data-call="${CSS.escape(state.skillSelected)}"]`)?.scrollIntoView({ block: "nearest" });
   }
+}
+
+function cycleSkillSort() {
+  const order = HyperdashModel.SKILL_SORTS;
+  state.skillSort = order[(order.indexOf(state.skillSort) + 1) % order.length];
+  state.skillSelected = null;
+  state.skillCopied = null;
+  $("skills").scrollTop = 0;
+  render();
 }
 
 function stepSkillGroup(step) {
@@ -4195,8 +4414,7 @@ function stepSkillGroup(step) {
 }
 
 function moveSkill(step) {
-  const activeFilterGroup = state.skillsFilter ? null : state.skillGroup;
-  const { items } = HyperdashModel.filterSkills(skillsData, state.skillsFilter, activeFilterGroup);
+  const { items } = visibleSkills();
   if (items.length === 0) return;
   const current = items.findIndex((item) => item.call === state.skillSelected);
   const next = current < 0 ? 0 : Math.max(0, Math.min(items.length - 1, current + step));
@@ -4218,7 +4436,7 @@ function copySkill(call = state.skillSelected) {
 function renderFooter() {
   const hints = dataError !== null ? [["esc", "close"]]
     : state.page === "insights" ? [["esc", "back"]]
-    : state.page === "skills" ? [["↑↓", "move"], ["←→", "tab"], ["↵", "copy"], ["esc", state.skillsFilter ? "clear" : "back"]]
+    : state.page === "skills" ? [["↑↓", "move"], ["←→", "tab"], ["⌃S", state.skillSort, "skillSort"], ["esc", state.skillsFilter ? "clear" : "back"]]
     : picker ? pickerHints()
     : state.page === "activity" ? activityHints()
     : state.layer === null
@@ -4283,13 +4501,13 @@ function closeLayer() {
     returnToInsights();
     return;
   }
-  Object.assign(state, { layer: null, selected: null, page: null, highlight: null, interval: null, focusSec: null, appFilter: null, group: null, evidence: null, skillsFilter: "", skillGroup: null, skillSelected: null, skillCopied: null });
+  Object.assign(state, { layer: null, selected: null, page: null, highlight: null, interval: null, focusSec: null, appFilter: null, group: null, evidence: null, skillsFilter: "", skillGroup: null, skillSort: "name", skillSelected: null, skillCopied: null });
   render();
 }
 
 function openPage(page) {
   state.page = page;
-  if (page === "skills") Object.assign(state, { skillsFilter: "", skillGroup: null, skillSelected: null, skillCopied: null });
+  if (page === "skills") Object.assign(state, { skillsFilter: "", skillGroup: null, skillSort: "name", skillSelected: null, skillCopied: null });
   render();
 }
 
@@ -4541,12 +4759,13 @@ const hyperdash = {
       reconcile(now);
       return finish(result);
     }
-    const checked = HyperdashModel.validatePayload({ bindings: data?.bindings, log: data?.text, insights: data?.insights, skills: data?.skills, health: data?.health });
+    const checked = HyperdashModel.validatePayload({ bindings: data?.bindings, log: data?.text, insights: data?.insights, skills: data?.skills, skillUsage: data?.skillUsage, health: data?.health });
     dataError = checked.ok ? null : checked.error;
     bindings = checked.ok ? checked.bindings : [];
     const result = session.reset(checked.ok ? data : null, now);
     insightsData = checked.ok ? checked.insights : null;
     skillsData = checked.ok ? checked.skills : null;
+    skillUsageData = checked.ok ? checked.skillUsage : null;
     health = checked.ok ? checked.health : null;
     iconVersion += 1;
     iconCache.clear();
@@ -4602,6 +4821,12 @@ const hyperdash = {
     return finish({ ok: true });
   },
 
+  setSkillUsage(usage) {
+    begin();
+    skillUsageData = HyperdashModel.normalizeSkillUsage(usage);
+    return finish({ ok: true });
+  },
+
   // Status only: never rebuilds list rows. Pieces that quote the status are guarded by their own signatures.
   setHealth(nextHealth) {
     begin();
@@ -4628,7 +4853,7 @@ const hyperdash = {
       layer: null, selected: null, page: null, highlight: null, aboutOpen: false, monthId: months[months.length - 1],
       activityMode: "day", day: HyperdashModel.dateOf(now), interval: null, focusSec: null, appFilter: null, group: null,
       evidence: null, heldShown: false,
-      skillsFilter: "", skillGroup: null, skillSelected: null, skillCopied: null,
+      skillsFilter: "", skillGroup: null, skillSort: "name", skillSelected: null, skillCopied: null,
     });
     insightsReturn = null;
     picker = null; // a closed panel keeps no draft
@@ -4710,6 +4935,7 @@ function run(action) {
     case "closeEvidence": closeEvidence(); break;
     case "moveSkill": moveSkill(action.step); break;
     case "stepSkillGroup": stepSkillGroup(action.step); break;
+    case "cycleSkillSort": cycleSkillSort(); break;
     case "copySkill": copySkill(); break;
     case "typeSkillFilter":
       state.skillsFilter += action.char;
@@ -4860,7 +5086,9 @@ $("groupcap").addEventListener("click", (event) => {
 
 $("footer").addEventListener("click", (event) => {
   const hint = event.target.closest("button[data-page]");
-  if (hint) openPage(hint.dataset.page);
+  if (!hint) return;
+  if (hint.dataset.page === "skillSort") cycleSkillSort();
+  else openPage(hint.dataset.page);
 });
 
 $("list").addEventListener("click", (event) => {

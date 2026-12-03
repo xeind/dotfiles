@@ -26,6 +26,8 @@ local HOME = os.getenv("HOME")
 local PAGE = HOME .. "/.config/karabiner/hyperdash/index.html"
 local BINDINGS = HOME .. "/.config/karabiner/hyperdash/bindings.json"
 local SKILLS = HOME .. "/.agents/skills/INDEX.json"
+local SKILL_USAGE = HOME .. "/.agents/skills/USAGE.json"
+local SKILL_USAGE_TOOL = HOME .. "/.agents/bin/count-skill-usage"
 local USAGE_LOG = HOME .. "/.local/state/karabiner/usage.log"
 local INSIGHTS = HOME .. "/.local/state/karabiner/insights.json"
 local INSIGHTS_TOOL = HOME .. "/.local/bin/hyperdash-insights" -- `yarn build:insights`
@@ -51,6 +53,7 @@ local height = 600 -- replaced by the page's own height after each render
 local previousWindow = nil
 local appWatcher = nil
 local insightsTask = nil
+local usageTask = nil
 local open = false -- our own record of "panel shown"; isVisible() can lag
 local showing = false -- true from show() until its render callback runs
 local cancelShow = false -- the user closed the panel while it was rendering
@@ -102,6 +105,7 @@ local insightsTimer = nil -- stops a run that outlives INSIGHTS_TIMEOUT
 
 local insightsCache = { key = false, raw = nil, message = nil } -- raw: valid version 2 report
 local skillsCache = { key = false, raw = nil, message = nil } -- raw: valid INDEX.json
+local usageCache = { key = false, raw = nil, message = nil } -- raw: valid USAGE.json
 -- summary: the manifest's second line, sent to the page as it is; usage and
 -- context: the cuts from its first line; tailStart; index: the third line (version 2).
 local retentionCache = { key = false, summary = nil, usage = nil, context = nil, tailStart = nil, index = nil }
@@ -151,6 +155,28 @@ local function refreshSkillsCache()
     local raw, message = readSkillsIndex()
     skillsCache.raw = raw
     skillsCache.message = raw and nil or message or ("cannot read " .. SKILLS)
+  end
+end
+
+local function readUsageIndex()
+  local raw = readFile(SKILL_USAGE)
+  if not raw then return nil end
+  local ok, decoded = pcall(hs.json.decode, raw)
+  if not ok or decoded == nil then return nil, SKILL_USAGE .. " is not valid JSON" end
+  local valid, message = reader.checkUsage(decoded)
+  if not valid then return nil, message end
+  return raw
+end
+
+local function refreshUsageCache()
+  local key = statKey(SKILL_USAGE)
+  if key == usageCache.key then return end
+  usageCache.key = key
+  usageCache.raw, usageCache.message = nil, nil
+  if key then
+    local raw, message = readUsageIndex()
+    usageCache.raw = raw
+    usageCache.message = raw and nil or message or ("cannot read " .. SKILL_USAGE)
   end
 end
 
@@ -356,7 +382,7 @@ end
 -- Reconciling the page with the files
 ---------------------------------------------------------------------------
 
-local sent = { bindings = nil, insights = nil, skills = nil, health = nil } -- what the page holds
+local sent = { bindings = nil, insights = nil, skills = nil, usage = nil, health = nil } -- what the page holds
 local APP_FOLDERS = { "/Applications", "/System/Applications", HOME .. "/Applications", "/System/Library/CoreServices" }
 
 -- Bundle ID -> display name, for the context stream. Built from the
@@ -501,9 +527,9 @@ local function resetCode(action, which)
   end
   local health = encodeHealth()
   return string.format(
-    "window.hyperdash.reset({\"generation\":%d,\"bindings\":%s,\"text\":%s,\"offset\":%d,\"archive\":%s,\"insights\":%s,\"skills\":%s,\"health\":%s})",
+    "window.hyperdash.reset({\"generation\":%d,\"bindings\":%s,\"text\":%s,\"offset\":%d,\"archive\":%s,\"insights\":%s,\"skills\":%s,\"skillUsage\":%s,\"health\":%s})",
     action.generation, bindingsCache.json, jsonString(action.text), action.offset,
-    action.archive or "null", insightsCache.raw or "null", skillsCache.raw or "null", health
+    action.archive or "null", insightsCache.raw or "null", skillsCache.raw or "null", usageCache.raw or "null", health
   ), health
 end
 
@@ -531,6 +557,7 @@ local function runSync(forceHealth, done)
   refreshBindingsCache()
   refreshInsightsCache()
   refreshSkillsCache()
+  refreshUsageCache()
   -- One manifest for the whole pass, so both streams agree on it.
   local retention = refreshRetentionCache()
 
@@ -541,6 +568,7 @@ local function runSync(forceHealth, done)
     local health = encodeHealth()
     local insights = insightsCache.raw
     local skills = skillsCache.raw
+    local usage = usageCache.raw
     if sent.bindings ~= bindingsCache.json then
       sent.bindings, sent.health = bindingsCache.json, health
       send("window.hyperdash.setBindings(" .. bindingsCache.json .. "," .. health .. ")", function(result)
@@ -559,6 +587,13 @@ local function runSync(forceHealth, done)
       sent.skills = skills or false
       send("window.hyperdash.setSkills(" .. (skills or "null") .. ")", function(result)
         if not isOk(result) then sent.skills = nil end
+        afterCall(result)
+      end)
+    end
+    if sent.usage ~= (usage or false) then
+      sent.usage = usage or false
+      send("window.hyperdash.setSkillUsage(" .. (usage or "null") .. ")", function(result)
+        if not isOk(result) then sent.usage = nil end
         afterCall(result)
       end)
     end
@@ -620,8 +655,8 @@ local function runSync(forceHealth, done)
           if action.kind == "reset" and which == "usage" then
             heldRetention = action.archive and retention or nil
             heldIndex = action.archive and retention.index and { index = retention.index, usage = retention.usage, context = retention.context } or nil
-            -- The reset carried bindings, insights, skills and health with it.
-            sent.bindings, sent.insights, sent.skills = bindingsCache.json, insightsCache.raw or false, skillsCache.raw or false
+            -- The reset carried bindings, insights, skills, usage and health with it.
+            sent.bindings, sent.insights, sent.skills, sent.usage = bindingsCache.json, insightsCache.raw or false, skillsCache.raw or false, usageCache.raw or false
             sent.health = healthSent
           end
           adoptHeight(result)
@@ -942,6 +977,18 @@ local function hide(restoreFocus)
   scheduleCompaction()
 end
 
+local function refreshSkillUsage()
+  if usageTask and usageTask:isRunning() then return end
+  if not hs.fs.attributes(SKILL_USAGE_TOOL) then return end
+  usageTask = hs.task.new(SKILL_USAGE_TOOL, function(exitCode)
+    usageTask = nil
+    if exitCode == 0 then requestSync() end
+  end, {})
+  if not usageTask then return end
+  local ok, started = pcall(function() return usageTask:start() end)
+  if not ok or not started then usageTask = nil end
+end
+
 local function show()
   showing = true
   cancelShow = false
@@ -949,6 +996,7 @@ local function show()
   previousWindow = hs.window.focusedWindow()
   -- Start the refresh first, so the page opens with insights.status "running".
   refreshInsights()
+  refreshSkillUsage()
   -- Reconcile first, then render and show: the panel appears complete, with
   -- no fade. place() runs after the render so it uses the new page height.
   -- A page that does not answer is reloaded once; a window is never shown
@@ -1044,7 +1092,7 @@ local function create()
       send("window.hyperdash.setTheme(" .. jsonString(savedTheme()) .. ")")
       logState = reader.newState()
       ctxState = reader.newState()
-      sent.bindings, sent.insights, sent.skills, sent.health = nil, nil, nil, nil
+      sent.bindings, sent.insights, sent.skills, sent.usage, sent.health = nil, nil, nil, nil, nil
       requestSync()
       local callbacks = recoveryCallbacks
       recoveryCallbacks = {}

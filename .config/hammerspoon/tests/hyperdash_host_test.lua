@@ -1599,6 +1599,82 @@ do
   toggle(env) -- close
 end
 
+---------------------------------------------------------------------------
+-- 17. Skill usage cache (missing, bad, changed) and async counter on open
+---------------------------------------------------------------------------
+do
+  local home = freshHome("skill_usage")
+  local p = paths(home)
+  local skillsDir = home .. "/.agents/skills"
+  local binDir = home .. "/.agents/bin"
+  local usagePath = skillsDir .. "/USAGE.json"
+  local toolPath = binDir .. "/count-skill-usage"
+  os.execute("mkdir -p " .. skillsDir .. " " .. binDir)
+  write(p.bindings, GOOD_BINDINGS)
+  write(p.log, "2026-10-15T10:00:00 b x\n")
+  write(toolPath, "#!/bin/sh\n")
+
+  local function usageCalls(env)
+    local out = {}
+    for _, c in ipairs(env.page.calls) do if c.method == "setSkillUsage" then out[#out + 1] = c end end
+    return out
+  end
+
+  local USAGE_V1 = '{"version":1,"skills":{"bug-fix":{"typed":{"2026-12-03":2},"auto":{}}}}'
+  local USAGE_V2 = '{"version":1,"skills":{"bug-fix":{"typed":{"2026-12-03":3},"auto":{}},"handoff":{"typed":{"2026-12-03":1},"auto":{}}}}'
+
+  -- Missing USAGE.json: reset carries nil, page holds nil.
+  local env = startPanel(home)
+  check("usage missing: reset carries nil", firstReset(env).skillUsage == nil)
+  check("usage missing: no extra setSkillUsage", #usageCalls(env) == 0, #usageCalls(env))
+  check("usage missing: page holds nil", env.page.skillUsage == nil)
+
+  -- Open starts count-skill-usage asynchronously without blocking show.
+  toggle(env) -- open
+  check("usage task: panel shown while task still running", env.webview:isVisible())
+  check("usage task: started on open", #env.usageTasks == 1, #env.usageTasks)
+  -- Task writes USAGE.json and finishes -> requestSync pushes setSkillUsage.
+  write(usagePath, USAGE_V1)
+  env.usageTasks[1]:finish(0, "", "")
+  env.flush()
+  check("usage task: finishing pushes updated usage", env.page.skillUsage ~= nil and env.page.skillUsage.skills["bug-fix"].typed["2026-12-03"] == 2)
+  local countAfterV1 = #usageCalls(env)
+  check("usage task: setSkillUsage called once", countAfterV1 == 1, countAfterV1)
+  toggle(env) -- close
+
+  -- Re-open without changing USAGE.json: cached, not resent.
+  toggle(env) -- open
+  check("usage unchanged: not resent on open", #usageCalls(env) == countAfterV1, #usageCalls(env))
+  env.usageTasks[#env.usageTasks]:finish(0, "", "")
+  env.flush()
+  check("usage unchanged: task finish does not resend", #usageCalls(env) == countAfterV1, #usageCalls(env))
+  toggle(env) -- close
+
+  -- Changed USAGE.json on disk: pushed on next open.
+  write(usagePath, USAGE_V2)
+  toggle(env) -- open
+  check("usage changed: updated on open", env.page.skillUsage ~= nil and env.page.skillUsage.skills.handoff ~= nil)
+  check("usage changed: setSkillUsage called again", #usageCalls(env) == countAfterV1 + 1, #usageCalls(env))
+  env.usageTasks[#env.usageTasks]:finish(0, "", "")
+  env.flush()
+  toggle(env) -- close
+
+  -- Bad JSON / wrong version: rejected, page gets nil.
+  write(usagePath, "{bad")
+  toggle(env) -- open
+  check("usage bad json: page gets nil", env.page.skillUsage == nil)
+  env.usageTasks[#env.usageTasks]:finish(1, "", "")
+  env.flush()
+  toggle(env) -- close
+
+  write(usagePath, '{"version":9,"skills":{}}')
+  toggle(env) -- open
+  check("usage bad version: page stays nil", env.page.skillUsage == nil)
+  env.usageTasks[#env.usageTasks]:finish(1, "", "")
+  env.flush()
+  toggle(env) -- close
+end
+
 os.execute("rm -rf " .. SCRATCH)
 report[#report + 1] = string.format("passed=%d failed=%d", passed, failed)
 return table.concat(report, "\n")
