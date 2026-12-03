@@ -30,6 +30,8 @@ const CONTROLS = {
   ".evidence-back": { button: true, clipped: true, states: ["hover", "focus", "pressed"] },
   ".evidence-link": { button: true, clipped: true, states: ["hover", "focus", "pressed"] },
   ".item": { button: true, clipped: true, states: ["hover", "focus", "pressed", "selected"], selected: ".selected" },
+  ".skill-clear": { button: true, states: ["hover", "focus", "pressed"] },
+  ".skill-tab": { button: true, clipped: true, states: ["hover", "focus", "pressed", "selected"], selected: '[aria-pressed="true"]' },
   ".skill-row": { button: true, clipped: true, states: ["hover", "focus", "pressed", "selected"], selected: ".selected" },
   ".list": { clipped: true, states: ["focus"] },
   ".key": { button: true, states: ["hover", "selected", "disabled"], selected: ".selected" },

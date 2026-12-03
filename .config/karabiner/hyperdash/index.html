@@ -698,21 +698,115 @@
 
   /* Skills page */
 
-  #skills { height: 240px; margin-top: var(--space-lg); overflow-y: auto; overscroll-behavior: contain; }
-  .skill-group { margin-top: var(--space-lg); }
+  .skills-page { margin-top: var(--space-lg); min-width: 0; max-width: 100%; }
+
+  .skill-search {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    height: var(--control-lg);
+    padding: 0 var(--space-xs) 0 var(--space-md);
+    border-radius: var(--radius-md);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .skill-search:hover { border-color: var(--line-strong); }
+  .skill-search:focus-within { outline: 2px solid var(--accent-soft); outline-offset: 1px; }
+  .skill-search-icon { flex: none; color: var(--muted); display: grid; place-items: center; }
+  .skill-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    font: var(--mono-key) var(--mono);
+    line-height: var(--leading-content);
+    color: var(--text);
+    outline: none;
+  }
+  .skill-input::placeholder { color: var(--faint); }
+  .skill-clear {
+    flex: none;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: var(--muted);
+  }
+  .skill-clear:hover { background: var(--hover); color: var(--text); }
+  .skill-clear:active { background: var(--line); color: var(--text); }
+
+  .skill-tabs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    height: var(--control-md);
+    margin-top: var(--space-md);
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .skill-tab {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    height: var(--control-md);
+    padding: 0 var(--space-xs);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    border-radius: var(--radius-md);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    font: var(--mono-label) var(--mono);
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    color: var(--soft);
+  }
+  .skill-tab b { font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .skill-tab:hover { background: var(--hover); }
+  .skill-tab:active { background: var(--line); color: var(--text); }
+  .skill-tab[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-soft); border-color: var(--accent-edge); }
+  .skill-tab[aria-pressed="true"] b { color: var(--accent-soft); }
+  .skill-tab:focus-visible { outline-offset: -2px; }
+  .skill-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .skill-dot.g-navigate { background: var(--g-navigate); }
+  .skill-dot.g-pointer { background: var(--g-pointer); }
+  .skill-dot.g-launch { background: var(--g-launch); }
+  .skill-dot.g-windows { background: var(--g-windows); }
+  .skill-dot.g-capture { background: var(--g-capture); }
+  .skill-dot.g-system { background: var(--g-system); }
+
+  #skills { height: 408px; margin-top: var(--space-md); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  .skill-group { margin-top: var(--space-lg); min-width: 0; max-width: 100%; }
   .skill-group:first-child { margin-top: 0; }
   .skill-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 0 var(--space-md) var(--space-xs);
     font: var(--mono-caption) var(--mono);
     line-height: var(--leading-note);
     letter-spacing: 0.04em;
     color: var(--faint);
+    min-width: 0;
   }
+  .skill-heading-name { display: inline-flex; align-items: center; gap: var(--space-xs); }
   .skill-row {
     display: flex;
     flex-direction: column;
+    gap: var(--space-xs);
     width: 100%;
-    padding: var(--space-sm) var(--space-md);
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    padding: var(--space-md) var(--space-lg);
     border-radius: var(--radius-row);
     background: transparent;
     text-align: left;
@@ -721,21 +815,50 @@
   .skill-row:active { background: var(--hover); }
   .skill-row.selected { background: var(--hover); }
   .skill-row:focus-visible { outline-offset: -2px; }
+  .skill-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    width: 100%;
+    min-width: 0;
+  }
   .skill-call {
-    font: var(--mono-key) var(--mono);
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: var(--text-content);
     line-height: var(--leading-content);
-    color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .skill-prefix { color: var(--muted); }
+  .skill-stem { color: var(--text); font-weight: 500; }
+  .skill-badge {
+    flex: none;
+    font: var(--mono-label) var(--mono);
+    line-height: var(--leading-note);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .skill-badge.copied {
+    padding: 0 var(--space-xs);
+    border-radius: var(--radius-sm);
+    background: var(--up-bg);
+    color: var(--up);
+    font-weight: 500;
+  }
   .skill-line {
+    width: 100%;
+    min-width: 0;
     font-size: var(--text-secondary);
     line-height: var(--leading-secondary);
     color: var(--muted);
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
   }
   .skill-empty {
     padding: var(--space-lg) var(--space-md);
@@ -1380,7 +1503,19 @@
   <section class="fade" id="insights" hidden></section>
 
   <!-- Skills page -->
-  <section class="fade" id="skills" hidden></section>
+  <section class="skills-page" id="skills-page" hidden>
+    <div class="skill-search" id="skill-search">
+      <span class="skill-search-icon" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </span>
+      <input class="skill-input" id="skill-input" type="text" placeholder="Filter skills…" autocomplete="off" spellcheck="false" aria-label="Filter skills">
+      <button class="skill-clear tabstop" id="skill-clear" aria-label="Clear filter" hidden>
+        <svg width="9" height="9" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2 2 12"/></svg>
+      </button>
+    </div>
+    <div class="skill-tabs" id="skill-tabs" role="toolbar" aria-label="Skill groups"></div>
+    <div class="fade" id="skills"></div>
+  </section>
 
   <!-- Activity page -->
   <section class="activity" id="activity" hidden>
@@ -1543,14 +1678,15 @@ var HyperdashModel = (() => {
     return { groups };
   }
 
-  function filterSkills(skills, query) {
+  function filterSkills(skills, query, groupName = null) {
     if (!skills || !Array.isArray(skills.groups)) return { groups: [], items: [] };
     const q = isText(query) ? query.trim().toLowerCase() : "";
     const groups = [];
     const items = [];
     for (const group of skills.groups) {
+      if (groupName && group.name !== groupName) continue;
       const matched = q
-        ? group.items.filter((i) => i.call.toLowerCase().includes(q) || i.line.toLowerCase().includes(q))
+        ? group.items.filter((i) => i.call.toLowerCase().includes(q) || i.line.toLowerCase().includes(q) || group.name.toLowerCase().includes(q))
         : group.items;
       if (matched.length > 0) {
         groups.push({ name: group.name, items: matched });
@@ -2594,7 +2730,11 @@ var HyperdashModel = (() => {
     if (ctx.page === "skills") {
       if (name === "ArrowUp") return { type: "moveSkill", step: -1 };
       if (name === "ArrowDown") return { type: "moveSkill", step: 1 };
+      if ((name === "ArrowLeft" || name === "ArrowRight") && !ctx.skillInputFocused) {
+        return { type: "stepSkillGroup", step: name === "ArrowLeft" ? -1 : 1 };
+      }
       if (name === "Enter") return { type: "copySkill" };
+      if (ctx.skillInputFocused) return null;
       if (name === "Backspace") return { type: "backspaceSkillFilter" };
       if (name.length === 1) return { type: "typeSkillFilter", char: name };
       return null;
@@ -2705,8 +2845,9 @@ const state = {
   evidence: null, // the open Insights finding, by its card key
   heldShown: false, // the findings past the five cards, shown on request until the next open
   skillsFilter: "", // active filter text on the Skills page
+  skillGroup: null, // active group tab on the Skills page (null = all)
   skillSelected: null, // selected skill call on the Skills page
-  skillCopied: null, // last copied skill call, shown in the status line
+  skillCopied: null, // last copied skill call, shown in the row badge and status line
 };
 let classify = HyperdashModel.classifier([]);
 let labelByCombo = {};
@@ -3023,7 +3164,7 @@ function render(announce = true) {
   $("problem").textContent = broken ? `Cannot show the dashboard. ${dataError}` : "";
   $("detail").hidden = !inLayer || broken;
   $("insights").hidden = page !== "insights" || broken;
-  $("skills").hidden = page !== "skills" || broken;
+  $("skills-page").hidden = page !== "skills" || broken;
   $("activity").hidden = page !== "activity" || broken;
   if (broken) {
     // Nothing else to draw.
@@ -3076,7 +3217,7 @@ function renderStatus(broken) {
       status.textContent = `Copied ${state.skillCopied}`;
       status.dataset.level = "ok";
     } else {
-      status.textContent = "Type to filter · Enter or click to copy";
+      status.textContent = "";
       status.dataset.level = "ok";
     }
   } else {
@@ -3943,17 +4084,50 @@ function renderActivity(m) {
   renderPanel(m);
 }
 
+const SKILL_GROUP_COLOR = {
+  Code: "navigate", Verify: "pointer", Think: "launch",
+  Write: "windows", UI: "capture", Other: "system",
+};
+
+function skillCallParts(call) {
+  const cut = call.indexOf(" ");
+  if (cut < 0) return [null, call];
+  return [call.slice(0, cut), call.slice(cut + 1)];
+}
+
 function renderSkills(scrollSelected = false) {
   const M = HyperdashModel;
   const box = $("skills");
-  const total = skillsData ? skillsData.groups.reduce((n, g) => n + g.items.length, 0) : 0;
-  const filtered = M.filterSkills(skillsData, state.skillsFilter);
+  const tabs = $("skill-tabs");
+  const input = $("skill-input");
+  if (input.value !== state.skillsFilter) input.value = state.skillsFilter;
+  $("skill-clear").hidden = !state.skillsFilter;
+
+  const groupsAll = skillsData?.groups || [];
+  if (groupsAll.length === 0) state.skillGroup = null;
+  else if (!state.skillGroup || !groupsAll.some((g) => g.name === state.skillGroup)) state.skillGroup = groupsAll[0].name;
+  const total = groupsAll.reduce((n, g) => n + g.items.length, 0);
+  // Empty search browses the active tab; typing searches across every group so nothing is hidden.
+  const activeFilterGroup = state.skillsFilter ? null : state.skillGroup;
+  const filtered = M.filterSkills(skillsData, state.skillsFilter, activeFilterGroup);
   if (filtered.items.length === 0) state.skillSelected = null;
   else if (!filtered.items.some((item) => item.call === state.skillSelected)) state.skillSelected = filtered.items[0].call;
 
   $("updated-label").textContent = !skillsData ? "0 SKILLS"
     : state.skillsFilter ? `${filtered.items.length} OF ${total}`
     : `${total} ${total === 1 ? "SKILL" : "SKILLS"}`;
+
+  // Per-tab group bar: Code, Verify, Think, Write, UI, Other, each with its count.
+  const tabNodes = groupsAll.map((group) => {
+    const tab = element("button", "skill-tab tabstop");
+    tab.dataset.group = group.name;
+    tab.tabIndex = tabStops ? 0 : -1;
+    const active = !state.skillsFilter && state.skillGroup === group.name;
+    tab.setAttribute("aria-pressed", String(active));
+    tab.append(document.createTextNode(group.name.toUpperCase()), element("b", "", String(group.items.length)));
+    return tab;
+  });
+  tabs.replaceChildren(...tabNodes);
 
   if (!skillsData) {
     box.replaceChildren(element("p", "skill-empty", "Skills index missing or unreadable."));
@@ -3963,16 +4137,38 @@ function renderSkills(scrollSelected = false) {
     box.replaceChildren(element("p", "skill-empty", "No matching skills"));
     return;
   }
+  const showHeadings = Boolean(state.skillsFilter);
   const nodes = filtered.groups.map((group) => {
     const wrap = element("div", "skill-group");
-    wrap.append(element("h2", "skill-heading", group.name.toUpperCase()));
+    if (showHeadings) {
+      const heading = element("h2", "skill-heading");
+      const nameSpan = element("span", "skill-heading-name");
+      const color = SKILL_GROUP_COLOR[group.name] || "system";
+      nameSpan.append(element("span", `skill-dot g-${color}`), document.createTextNode(group.name.toUpperCase()));
+      heading.append(nameSpan, element("span", "", String(group.items.length)));
+      wrap.append(heading);
+    }
     for (const item of group.items) {
       const selected = item.call === state.skillSelected;
+      const copied = item.call === state.skillCopied;
       const row = element("button", `skill-row tabstop${selected ? " selected" : ""}`);
       row.dataset.call = item.call;
       row.tabIndex = tabStops ? 0 : -1;
       row.setAttribute("aria-pressed", String(selected));
-      row.append(element("span", "skill-call", item.call), element("span", "skill-line", item.line));
+
+      const top = element("span", "skill-top");
+      const callEl = element("span", "skill-call");
+      const [prefix, stem] = skillCallParts(item.call);
+      if (prefix) {
+        callEl.append(element("span", "skill-prefix", `${prefix} `), element("span", "skill-stem", stem));
+      } else {
+        callEl.append(element("span", "skill-stem", stem));
+      }
+      top.append(callEl);
+      if (copied) top.append(element("span", "skill-badge copied", "COPIED"));
+      else if (selected) top.append(element("span", "skill-badge", "↵"));
+
+      row.append(top, element("span", "skill-line", item.line));
       wrap.append(row);
     }
     return wrap;
@@ -3983,8 +4179,24 @@ function renderSkills(scrollSelected = false) {
   }
 }
 
+function stepSkillGroup(step) {
+  const groupsAll = skillsData?.groups || [];
+  if (groupsAll.length === 0) return;
+  const order = groupsAll.map((g) => g.name);
+  const current = order.indexOf(state.skillGroup);
+  const next = order[(current < 0 ? 0 : current + step + order.length) % order.length];
+  state.skillGroup = next;
+  state.skillsFilter = "";
+  state.skillCopied = null;
+  $("skills").scrollTop = 0;
+  render();
+  const activeTab = $("skill-tabs").querySelector('[aria-pressed="true"]');
+  activeTab?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 function moveSkill(step) {
-  const { items } = HyperdashModel.filterSkills(skillsData, state.skillsFilter);
+  const activeFilterGroup = state.skillsFilter ? null : state.skillGroup;
+  const { items } = HyperdashModel.filterSkills(skillsData, state.skillsFilter, activeFilterGroup);
   if (items.length === 0) return;
   const current = items.findIndex((item) => item.call === state.skillSelected);
   const next = current < 0 ? 0 : Math.max(0, Math.min(items.length - 1, current + step));
@@ -4006,7 +4218,7 @@ function copySkill(call = state.skillSelected) {
 function renderFooter() {
   const hints = dataError !== null ? [["esc", "close"]]
     : state.page === "insights" ? [["esc", "back"]]
-    : state.page === "skills" ? [["↑↓", "move"], ["type", "filter"], ["↵", "copy"], ["esc", state.skillsFilter ? "clear" : "back"]]
+    : state.page === "skills" ? [["↑↓", "move"], ["←→", "tab"], ["↵", "copy"], ["esc", state.skillsFilter ? "clear" : "back"]]
     : picker ? pickerHints()
     : state.page === "activity" ? activityHints()
     : state.layer === null
@@ -4071,13 +4283,13 @@ function closeLayer() {
     returnToInsights();
     return;
   }
-  Object.assign(state, { layer: null, selected: null, page: null, highlight: null, interval: null, focusSec: null, appFilter: null, group: null, evidence: null, skillsFilter: "", skillSelected: null, skillCopied: null });
+  Object.assign(state, { layer: null, selected: null, page: null, highlight: null, interval: null, focusSec: null, appFilter: null, group: null, evidence: null, skillsFilter: "", skillGroup: null, skillSelected: null, skillCopied: null });
   render();
 }
 
 function openPage(page) {
   state.page = page;
-  if (page === "skills") Object.assign(state, { skillsFilter: "", skillSelected: null, skillCopied: null });
+  if (page === "skills") Object.assign(state, { skillsFilter: "", skillGroup: null, skillSelected: null, skillCopied: null });
   render();
 }
 
@@ -4416,7 +4628,7 @@ const hyperdash = {
       layer: null, selected: null, page: null, highlight: null, aboutOpen: false, monthId: months[months.length - 1],
       activityMode: "day", day: HyperdashModel.dateOf(now), interval: null, focusSec: null, appFilter: null, group: null,
       evidence: null, heldShown: false,
-      skillsFilter: "", skillSelected: null, skillCopied: null,
+      skillsFilter: "", skillGroup: null, skillSelected: null, skillCopied: null,
     });
     insightsReturn = null;
     picker = null; // a closed panel keeps no draft
@@ -4497,6 +4709,7 @@ function run(action) {
     case "clearGroup": state.group = null; render(); break;
     case "closeEvidence": closeEvidence(); break;
     case "moveSkill": moveSkill(action.step); break;
+    case "stepSkillGroup": stepSkillGroup(action.step); break;
     case "copySkill": copySkill(); break;
     case "typeSkillFilter":
       state.skillsFilter += action.char;
@@ -4518,6 +4731,12 @@ function run(action) {
       $("skills").scrollTop = 0;
       render();
       break;
+    case "clearSkillGroup":
+      state.skillGroup = null;
+      state.skillCopied = null;
+      $("skills").scrollTop = 0;
+      render();
+      break;
     default: break;
   }
 }
@@ -4531,6 +4750,7 @@ const rebuiltControl = (node) => node.dataset.action ? [`.seg[data-action="${nod
   : node.dataset.app ? [`.appchip[data-app="${node.dataset.app}"]`]
   : node.classList.contains("insight") ? [`.insight[data-key="${CSS.escape(node.dataset.key)}"]`]
   : node.classList.contains("skill-row") ? [`.skill-row[data-call="${CSS.escape(node.dataset.call)}"]`]
+  : node.classList.contains("skill-tab") ? [`.skill-tab[data-group="${CSS.escape(node.dataset.group)}"]`]
   : node.classList.contains("evidence-back") ? [".evidence-back"]
   : node.dataset.evidence ? [`[data-evidence="${CSS.escape(node.dataset.evidence)}"]`, ".evidence-back"]
   : node.id === "theme-button" ? ["#theme-button"]
@@ -4654,6 +4874,27 @@ $("skills").addEventListener("click", (event) => {
   if (!row) return;
   copySkill(row.dataset.call);
 });
+$("skill-tabs").addEventListener("click", (event) => {
+  const tab = event.target.closest(".skill-tab");
+  if (!tab) return;
+  state.skillGroup = tab.dataset.group || null;
+  state.skillsFilter = "";
+  state.skillCopied = null;
+  $("skills").scrollTop = 0;
+  render();
+});
+$("skill-input").addEventListener("input", (event) => {
+  state.skillsFilter = event.target.value;
+  state.skillCopied = null;
+  $("skills").scrollTop = 0;
+  render();
+});
+$("skill-clear").addEventListener("click", () => {
+  state.skillsFilter = "";
+  state.skillCopied = null;
+  $("skills").scrollTop = 0;
+  render();
+});
 $("close").addEventListener("click", () => post({ action: "close" }));
 $("previous-month").addEventListener("click", () => changeMonth(-1));
 $("next-month").addEventListener("click", () => changeMonth(1));
@@ -4742,6 +4983,8 @@ document.addEventListener("keydown", (event) => {
     pickerOpen: picker !== null,
     evidence: state.evidence,
     skillsFilter: state.skillsFilter,
+    skillGroup: state.skillGroup,
+    skillInputFocused: event.target?.id === "skill-input",
     activityMode: state.activityMode,
     interval: state.interval,
     layers,

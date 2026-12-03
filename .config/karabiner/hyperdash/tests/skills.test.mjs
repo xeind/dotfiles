@@ -62,7 +62,9 @@ test("skills model: normalizeSkills, filterSkills, and routeKey", () => {
   assert.deepEqual(plain(M.routeKey(onSkills, { key: "Backspace" })), { type: "backspaceSkillFilter" });
   assert.deepEqual(plain(M.routeKey(onSkills, { key: "Escape" })), { type: "back" });
   assert.deepEqual(plain(M.routeKey({ ...onSkills, skillsFilter: "han" }, { key: "Escape" })), { type: "clearSkillsFilter" });
-  assert.equal(M.routeKey(onSkills, { key: "ArrowLeft" }), null);
+  assert.deepEqual(plain(M.routeKey(onSkills, { key: "ArrowRight" })), { type: "stepSkillGroup", step: 1 });
+  assert.deepEqual(plain(M.routeKey(onSkills, { key: "ArrowLeft" })), { type: "stepSkillGroup", step: -1 });
+  assert.equal(M.routeKey({ ...onSkills, skillInputFocused: true }, { key: "ArrowLeft" }), null);
 });
 
 const PROBE = `(() => {
@@ -117,24 +119,39 @@ const PROBE = `(() => {
   const hSixty = document.body.scrollHeight;
   const countSixty = document.getElementById("updated-label").textContent;
 
-  // Check two-line row layout and width inside 328 px card content.
+  // Check two-line row layout, width inside 328 px, and ZERO horizontal overflow across all containers.
   const firstRow = document.querySelector(".skill-row");
   const callRect = firstRow.querySelector(".skill-call").getBoundingClientRect();
   const lineRect = firstRow.querySelector(".skill-line").getBoundingClientRect();
   const twoLine = lineRect.top >= callRect.bottom - 0.5;
   const rowWidth = firstRow.getBoundingClientRect().width;
+  const hOverflows = ["#card", "#skills-page", "#skill-search", "#skill-tabs", "#skills", "#status", "#footer"]
+    .map((sel) => {
+      const el = document.querySelector(sel);
+      return [sel, el.scrollWidth - el.clientWidth];
+    })
+    .filter(([, diff]) => diff > 0);
 
   // Footer width without filter (ESC BACK).
   const footer = document.getElementById("footer");
   const footerWidthBack = Math.max(footer.scrollWidth, footer.getBoundingClientRect().width);
   const footerBoxWidth = footer.getBoundingClientRect().width;
 
-  // ArrowDown moves selection, Enter copies it.
+  // ArrowDown moves selection, Enter copies it and shows inline COPIED badge.
   press("ArrowDown");
   const selectedAfterDown = document.querySelector(".skill-row.selected")?.dataset.call;
   press("Enter");
   const copiedByEnter = posted.filter((m) => m.action === "copy").map((m) => m.text);
   const statusAfterEnter = document.getElementById("status").textContent;
+  const badgeAfterEnter = document.querySelector(".skill-row.selected .skill-badge.copied")?.textContent;
+
+  // Opens per tab on the first group (Think: 2 items); ArrowRight switches to UI (58 items); ArrowLeft returns to Think.
+  const activeTabInitial = document.querySelector('.skill-tab[aria-pressed="true"]')?.dataset.group;
+  const countGroupThink = document.querySelectorAll(".skill-row").length;
+  press("ArrowRight");
+  const activeTabUI = document.querySelector('.skill-tab[aria-pressed="true"]')?.dataset.group;
+  const countGroupUI = document.querySelectorAll(".skill-row").length;
+  press("ArrowLeft");
 
   // Click copies clicked row.
   const firstBtn = document.querySelector('.skill-row[data-call="/think handoff"]');
@@ -142,8 +159,9 @@ const PROBE = `(() => {
   const copiedByClick = posted.filter((m) => m.action === "copy").map((m) => m.text);
   const statusAfterClick = document.getElementById("status").textContent;
 
-  // Typing filters; Backspace edits; status line shows filter; footer width with ESC CLEAR.
+  // Typing filters across all tabs; Backspace edits; search input and status line stay synced; footer width with ESC CLEAR.
   for (const ch of "hand") press(ch);
+  const inputValFiltered = document.getElementById("skill-input").value;
   const filteredCalls = [...document.querySelectorAll(".skill-row")].map((n) => n.dataset.call);
   const statusFiltered = document.getElementById("status").textContent;
   const countFiltered = document.getElementById("updated-label").textContent;
@@ -157,7 +175,7 @@ const PROBE = `(() => {
   const noMatchText = document.querySelector("#skills .skill-empty")?.textContent;
   const hNoMatch = document.body.scrollHeight;
 
-  // First Esc clears filter and stays on Skills; second Esc returns to Overview.
+  // First Esc clears filter back to active tab (Think: 2 items); second Esc returns to Overview.
   press("Escape");
   const titleAfterEsc1 = document.getElementById("title").textContent;
   const countAfterEsc1 = document.querySelectorAll(".skill-row").length;
@@ -167,8 +185,10 @@ const PROBE = `(() => {
   document.getElementById("probe-out").textContent = JSON.stringify({
     title, heights: { hMissing, hZero, hOne, hSixty, hFiltered, hNoMatch },
     statusMissing, emptyMissing, emptyZero, countOne, countSixty,
-    twoLine, rowWidth, footerWidthBack, footerWidthClear, footerBoxWidth,
-    selectedAfterDown, copiedByEnter, statusAfterEnter, copiedByClick, statusAfterClick,
+    twoLine, rowWidth, hOverflows, footerWidthBack, footerWidthClear, footerBoxWidth,
+    selectedAfterDown, copiedByEnter, statusAfterEnter, badgeAfterEnter,
+    activeTabInitial, countGroupThink, activeTabUI, countGroupUI,
+    copiedByClick, statusAfterClick, inputValFiltered,
     filteredCalls, statusFiltered, countFiltered, statusAfterBackspace, noMatchText,
     titleAfterEsc1, countAfterEsc1, titleAfterEsc2,
   });
@@ -199,14 +219,21 @@ test("skills page DOM: fixed height, two-line rows, filter, copy, Esc order, foo
 
   assert.equal(out.twoLine, true, "skill call and line must stack on two lines");
   assert.ok(out.rowWidth <= 328, `skill row width ${out.rowWidth} exceeded 328 px`);
+  assert.deepEqual(out.hOverflows, [], `horizontal overflow detected: ${JSON.stringify(out.hOverflows)}`);
   assert.ok(out.footerWidthBack <= 326, `Skills footer (ESC BACK) ${out.footerWidthBack} px exceeded 326 px`);
   assert.ok(out.footerWidthClear <= 326, `Skills footer (ESC CLEAR) ${out.footerWidthClear} px exceeded 326 px`);
 
   assert.equal(out.selectedAfterDown, "/think better");
   assert.deepEqual(out.copiedByEnter, ["/think better"]);
   assert.equal(out.statusAfterEnter, "Copied /think better");
+  assert.equal(out.badgeAfterEnter, "COPIED");
+  assert.equal(out.activeTabInitial, "Think");
+  assert.equal(out.countGroupThink, 2);
+  assert.equal(out.activeTabUI, "UI");
+  assert.equal(out.countGroupUI, 58);
   assert.deepEqual(out.copiedByClick, ["/think better", "/think handoff"]);
   assert.equal(out.statusAfterClick, "Copied /think handoff");
+  assert.equal(out.inputValFiltered, "hand");
 
   assert.deepEqual(out.filteredCalls, ["/think handoff"]);
   assert.equal(out.statusFiltered, "Filter: hand");
@@ -215,6 +242,6 @@ test("skills page DOM: fixed height, two-line rows, filter, copy, Esc order, foo
   assert.equal(out.noMatchText, "No matching skills");
 
   assert.equal(out.titleAfterEsc1, "Skills");
-  assert.equal(out.countAfterEsc1, 60);
+  assert.equal(out.countAfterEsc1, 2);
   assert.equal(out.titleAfterEsc2, "hyperdash");
 });

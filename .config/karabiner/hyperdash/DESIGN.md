@@ -379,7 +379,7 @@ Page heights in WebKit, the same in all four themes:
 | Layer | 683 | 692 | 688 | 716 |
 | Activity | 774 | 718 | 720 | 720 |
 | Insights | 499 | 500 | 500 | 500 |
-| Skills | — | — | — | 424 |
+| Skills | — | — | — | 660 |
 
 The number row (1–0, above Q) added one 28 px key row to Overview and
 Layer.
