@@ -150,10 +150,15 @@ vim.g.lsp_servers = {
 	},
 
 	marksman = {},
+
+	-- sh and bash only (its default): ShellCheck, which it runs for diagnostics, does not read zsh.
+	bashls = {},
 }
 
 vim.g.other_mason_servers = {
 	"eslint-lsp",
+	"shellcheck", -- bashls runs it for diagnostics when it is on PATH
+	"prisma-language-server", -- prismals above starts it by name, with mason = false
 }
 
 return {
