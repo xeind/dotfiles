@@ -1,7 +1,14 @@
 # Rex has no shell setting and starts a login zsh, so hand its tabs to nu
 # here, as terminal_shell does for Ghostty and herdr. `-c` calls stay in zsh.
 if [[ -n $REX_BLOCK && -o login && -o interactive && -z $ZSH_EXECUTION_STRING ]] && command -v nu >/dev/null; then
-  exec nu
+  if (( ${#rex_argv} )); then
+    # Rex is resuming an agent: it fills rex_argv and starts it at the first
+    # prompt. Stay in zsh until the agent exits and Rex clears rex_argv.
+    __rex_nu_after_resume() { (( ${#rex_argv} )) || exec nu; }
+    precmd_functions+=(__rex_nu_after_resume)
+  else
+    exec nu
+  fi
 fi
 
 export ZSH="$HOME/.oh-my-zsh"
