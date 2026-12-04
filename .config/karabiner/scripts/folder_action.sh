@@ -114,9 +114,11 @@ front_pane_dir() {
 }
 
 # Sets BASES, the folders a relative path is tried against, in order:
-# the frontmost pane or Finder window, its git root, then home.
+# the frontmost pane or Finder window, its git root, home, then every
+# project folder, most recently changed first, for a path copied from a
+# chat or a browser.
 load_bases() {
-  local pane root
+  local pane root noglob=0
   BASES=()
   pane=$(front_pane_dir 2>/dev/null)
   pane=${pane%/}
@@ -126,6 +128,11 @@ load_bases() {
     if [ -n "$root" ] && [ "$root" != "$pane" ]; then BASES+=("$root"); fi
   fi
   BASES+=("$HOME")
+  case $- in *f*) noglob=1; set +f ;; esac
+  while IFS= read -r root; do
+    BASES+=("${root%/}")
+  done < <(ls -1dt "$HOME"/work/*/ "$HOME"/work/*/*/ "$HOME"/lab/*/ 2>/dev/null)
+  [ "$noglob" -eq 1 ] && set -f
 }
 
 # Prints the first existing path under one of BASES that ends in $1.
@@ -204,7 +211,8 @@ is_package() {
 # Reveals the first existing path found in the first lines of the clipboard.
 reveal_clipboard() {
   set -f
-  local clip line trimmed cand first="" target="" bases_read=0 saw_other=0 saw_url=0
+  local clip line trimmed cand word first="" target="" bases_read=0 saw_other=0 saw_url=0
+  local -a cands
   clip=$("$PBPASTE")
   if [ -z "$(trim "$clip")" ] || [ "$(printf '%s' "$clip" | LC_ALL=C wc -c | tr -d ' ')" -gt 4096 ]; then
     fail "Clipboard isn't a path"
@@ -217,7 +225,15 @@ reveal_clipboard() {
     if [ "$IS_URL" -eq 1 ]; then saw_url=1; continue; fi
     saw_other=1
     [ -n "$first" ] || first=$CANDIDATE
-    for cand in "$CANDIDATE" "$trimmed"; do
+    # The whole line first, then each word with a slash, so a path inside
+    # a sentence ("saved in docs/daily/x.md") is found too.
+    cands=("$CANDIDATE" "$trimmed")
+    for word in $trimmed; do
+      case $word in
+        */*) clean_candidate "$word"; [ "$IS_URL" -eq 1 ] || cands+=("$CANDIDATE") ;;
+      esac
+    done
+    for cand in "${cands[@]}"; do
       [ -n "$cand" ] || continue
       if [ "${cand#/}" != "$cand" ] && { [ -e "$cand" ] || [ -L "$cand" ]; }; then target=$cand; break; fi
       if [ "$bases_read" -eq 0 ]; then load_bases; bases_read=1; fi
