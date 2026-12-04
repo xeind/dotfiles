@@ -310,6 +310,18 @@
   },
   {
     "layer": "w",
+    "key": "r",
+    "label": "Previous Tab",
+    "category": "tab-navigation"
+  },
+  {
+    "layer": "w",
+    "key": "t",
+    "label": "Next Tab",
+    "category": "tab-navigation"
+  },
+  {
+    "layer": "w",
     "key": "u",
     "label": "Previous Tab",
     "category": "tab-navigation"

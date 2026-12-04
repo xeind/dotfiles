@@ -125,6 +125,24 @@ const rules: KarabinerRules[] = [
           },
         ],
       },
+      r: {
+        description: "Window: Previous Tab",
+        to: [
+          {
+            key_code: "tab",
+            modifiers: ["right_control", "right_shift"],
+          },
+        ],
+      },
+      t: {
+        description: "Window: Next Tab",
+        to: [
+          {
+            key_code: "tab",
+            modifiers: ["right_control"],
+          },
+        ],
+      },
       u: {
         description: "Window: Previous Tab",
         to: [

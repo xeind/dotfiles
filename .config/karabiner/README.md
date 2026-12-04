@@ -90,6 +90,8 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 | equal_sign          | Make Larger          | Increase window size            |
 | hyphen              | Make Smaller         | Decrease window size            |
 | ; (semicolon)       | Hide Window          | Send Cmd+H to hide              |
+| r                   | Previous Tab         | Ctrl+Shift+Tab                  |
+| t                   | Next Tab             | Ctrl+Tab                        |
 | u                   | Previous Tab         | Cmd+Ctrl+Shift+Tab              |
 | i                   | Next Tab             | Cmd+Ctrl+Tab                    |
 | n                   | Next Window          | Cmd+Tilde (~)                   |

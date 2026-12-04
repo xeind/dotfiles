@@ -2036,6 +2036,79 @@
                       "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
                       "payload": {
                         "layer": "w",
+                        "key": "r"
+                      }
+                    }
+                  },
+                  {
+                    "key_code": "tab",
+                    "modifiers": [
+                      "right_control",
+                      "right_shift"
+                    ]
+                  }
+                ],
+                "type": "basic",
+                "from": {
+                  "key_code": "r",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper_sublayer_w",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "description": "Window: Next Tab",
+                "to": [
+                  {
+                    "send_user_command": {
+                      "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
+                      "payload": {
+                        "layer": "w",
+                        "key": "t"
+                      }
+                    }
+                  },
+                  {
+                    "key_code": "tab",
+                    "modifiers": [
+                      "right_control"
+                    ]
+                  }
+                ],
+                "type": "basic",
+                "from": {
+                  "key_code": "t",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper_sublayer_w",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "description": "Window: Previous Tab",
+                "to": [
+                  {
+                    "send_user_command": {
+                      "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
+                      "payload": {
+                        "layer": "w",
                         "key": "u"
                       }
                     }
