@@ -9,15 +9,14 @@ rex.bind(p .. "shift+7", "client.tab.close")
 rex.bind(p .. ",", "client.tab.rename")
 rex.bind(p .. "shift+,", "client.tab.move.backward")
 rex.bind(p .. "shift+.", "client.tab.move.forward")
+-- Tab N on alt+N, beside alt+hjkl below; Rex's own cmd+N still works.
 for i = 1, 9 do
-  rex.bind(p .. i, "client.tab.goto", { index = i })
+  rex.bind("alt+" .. i, "client.tab.goto", { index = i })
 end
-
 rex.bind(p .. "shift+\\", "split_pane", { direction = "right" })
 rex.bind(p .. "-", "split_pane", { direction = "down" })
 rex.bind(p .. "x", "pane.close")
 rex.bind(p .. "z", "pane.zoom")
-rex.bind(p .. "[", "copy_mode")
 rex.bind(p .. "f", "rex_fingers")
 -- Every pane of the window. Window scope uses the key mode, so Rex shows
 -- its key list popup while the hints are up.
