@@ -32,3 +32,5 @@
 	helper = /usr/local/share/gcm-core/git-credential-manager
 [credential "https://dev.azure.com"]
 	useHttpPath = true
+[credential "https://cordovan.tail8ab18d.ts.net:8443"]
+	provider = generic
