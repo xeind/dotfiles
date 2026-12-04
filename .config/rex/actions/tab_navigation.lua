@@ -1,6 +1,13 @@
 -- Step through every tab of every session, in sidebar order, wrapping
 -- at the ends. The last tab of a session leads to the next session.
 local function step_tab(ctx, delta)
+  -- In a tab of a Rex host, the calls below reach the host and list its
+  -- sessions, and the app cannot go to one of those by ID: "Go to Session
+  -- could not be completed". The app's own tab actions work there.
+  if ctx.server then
+    rex.client.queue(delta > 0 and "client.tab.next" or "client.tab.previous")
+    return
+  end
   local list, err = rex.call("session.list", {})
   if not list then error(err, 0) end
   local tabs, current = {}, nil
