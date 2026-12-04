@@ -9,8 +9,8 @@ require("key_bindings")
 -- rex-undo begin
 do
   local ok, err = pcall(function()
-    dofile("/Users/xein/dev/rex-undo-extension/rex-undo/undo.lua").setup{
-      dir = "/Users/xein/dev/rex-undo-extension/rex-undo",
+    dofile("/Users/xein/.local/share/rex-undo-extension/rex-undo/undo.lua").setup{
+      dir = "/Users/xein/.local/share/rex-undo-extension/rex-undo",
       rex = "/Users/xein/.local/bin/rex",
       key = "cmd+shift+t",
       history = 50,
