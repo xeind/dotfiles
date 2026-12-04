@@ -13,8 +13,9 @@
     "dim": "#909398",
     "text": "",
     "thinkingText": "#727169",
+
     "selectedBg": "#444444",
-    "userMessageBg": "#212428",
+    "userMessageBg": "#282828",
     "userMessageText": "",
     "customMessageBg": "#181818",
     "customMessageText": "",
@@ -24,7 +25,8 @@
     "toolErrorBg": "#43242B",
     "toolTitle": "",
     "toolOutput": "#C8C093",
-    "mdHeading": "#85a8da",
+
+    "mdHeading": 5,
     "mdLink": "#7cd0bf",
     "mdLinkUrl": "#727169",
     "mdCode": "#85a8da",
@@ -33,10 +35,12 @@
     "mdQuote": "#727169",
     "mdQuoteBorder": "#727169",
     "mdHr": "#f5a284",
-    "mdListBullet": "#f5a284",
+    "mdListBullet": 8,
+
     "toolDiffAdded": 2,
     "toolDiffRemoved": "#E82424",
     "toolDiffContext": "#909398",
+
     "syntaxComment": "#727169",
     "syntaxKeyword": "#a584c0",
     "syntaxFunction": "#85a8da",
@@ -46,12 +50,14 @@
     "syntaxType": "#7cd0bf",
     "syntaxOperator": "#E6C384",
     "syntaxPunctuation": "#C8C093",
+
     "thinkingOff": "#585858",
     "thinkingMinimal": "#909398",
     "thinkingLow": "#658594",
     "thinkingMedium": "#85a8da",
     "thinkingHigh": "#D27E99",
     "thinkingXhigh": "#a584c0",
+
     "bashMode": "#f5a284"
   }
 }
