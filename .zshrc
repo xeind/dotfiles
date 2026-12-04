@@ -65,3 +65,7 @@ eval "$(mise activate zsh)"
 
 # opencode
 export PATH=/Users/xein/.opencode/bin:$PATH
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/xein/.local/bin:$PATH"

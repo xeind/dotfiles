@@ -18,3 +18,7 @@ path=(
   /Applications/Ghostty.app/Contents/MacOS(N)  # ghostty CLI; shell integration is off
   $path
 )
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/xein/.local/bin:$PATH"
