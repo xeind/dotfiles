@@ -288,7 +288,7 @@ return {
 	{
 		"dmtrKovalenko/fff.nvim",
 		lazy = false,
-		enabled = true,
+		enabled = false,
 		-- build = "cargo build --release",
 		-- or if you are using nixos
 		-- build = "nix run .#release",
