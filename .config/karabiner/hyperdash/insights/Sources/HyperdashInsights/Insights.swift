@@ -774,8 +774,6 @@ let oppositePairs: [(Combo, Combo)] = [
     (Combo(layer: "s", key: "u"), Combo(layer: "s", key: "j")),
     // Display brightness increment, Display brightness decrement
     (Combo(layer: "s", key: "i"), Combo(layer: "s", key: "k")),
-    // Recording Mode, Undo Recording Mode
-    (Combo(layer: "s", key: "r"), Combo(layer: "s", key: "t")),
 ]
 
 /// A press reversed by the very next press, its opposite in `oppositePairs`, within 3 s.

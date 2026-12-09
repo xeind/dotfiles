@@ -509,13 +509,7 @@
   {
     "layer": "s",
     "key": "r",
-    "label": "Recording Mode (hide menu bar)",
-    "category": "system"
-  },
-  {
-    "layer": "s",
-    "key": "t",
-    "label": "Undo Recording Mode (show menu bar)",
+    "label": "Recording Mode (toggle menu bar)",
     "category": "system"
   },
   {

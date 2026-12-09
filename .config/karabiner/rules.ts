@@ -345,12 +345,8 @@ const rules: KarabinerRules[] = [
       h: tinycast("h", "Hold Screen On"),
       x: tinycast("x", "Screen Off"),
       r: {
-        to: [{ shell_command: "osascript -e 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to true'" }],
-        description: "Recording Mode (hide menu bar)",
-      },
-      t: {
-        to: [{ shell_command: "osascript -e 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to false'" }],
-        description: "Undo Recording Mode (show menu bar)",
+        to: [{ shell_command: "osascript -e 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to not autohide menu bar'" }],
+        description: "Recording Mode (toggle menu bar)",
       },
       // hyperdash: shortcut usage dashboard (hammerspoon/hyperdash.lua)
       q: {

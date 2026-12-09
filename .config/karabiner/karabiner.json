@@ -3452,46 +3452,13 @@
                     }
                   },
                   {
-                    "shell_command": "osascript -e 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to true'"
+                    "shell_command": "osascript -e 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to not autohide menu bar'"
                   }
                 ],
-                "description": "Recording Mode (hide menu bar)",
+                "description": "Recording Mode (toggle menu bar)",
                 "type": "basic",
                 "from": {
                   "key_code": "r",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper_sublayer_s",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "to": [
-                  {
-                    "send_user_command": {
-                      "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
-                      "payload": {
-                        "layer": "s",
-                        "key": "t"
-                      }
-                    }
-                  },
-                  {
-                    "shell_command": "osascript -e 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to false'"
-                  }
-                ],
-                "description": "Undo Recording Mode (show menu bar)",
-                "type": "basic",
-                "from": {
-                  "key_code": "t",
                   "modifiers": {
                     "optional": [
                       "any"
