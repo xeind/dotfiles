@@ -322,11 +322,11 @@ const rules: KarabinerRules[] = [
         description: "Lock Screen",
       },
       n: {
-        to: [{ shell_command: "if pgrep -qx MenuBarAgent; then osascript -e 'tell application \"System Events\" to tell process \"MenuBarAgent\"' -e 'repeat with g in every group of menu bar 1' -e 'set mi to menu bar item 1 of g' -e 'if (value of attribute \"AXIdentifier\" of mi) is \"com.apple.menuextra.clock\" then perform action \"AXPress\" of mi' -e 'end repeat' -e 'end tell'; else osascript -e 'tell application \"System Events\" to tell process \"ControlCenter\"' -e 'repeat with mi in every menu bar item of menu bar 1' -e 'if (value of attribute \"AXIdentifier\" of mi) is \"com.apple.menuextra.clock\" then perform action \"AXPress\" of mi' -e 'end repeat' -e 'end tell'; fi" }],
+        to: [{ shell_command: "~/.config/karabiner/scripts/open_notification_center.sh" }],
         description: "Open Notification Center",
       },
       m: {
-        to: [{ shell_command: "osascript ~/.config/karabiner/scripts/dismiss_notifications.applescript" }],
+        to: [{ shell_command: "~/.config/karabiner/scripts/run_applescript.sh -f ~/.config/karabiner/scripts/dismiss_notifications.applescript" }],
         description: "Dismiss Notifications",
       },
       p: { ...app("System Settings"), description: "System Settings" },
@@ -345,7 +345,7 @@ const rules: KarabinerRules[] = [
       h: tinycast("h", "Hold Screen On"),
       x: tinycast("x", "Screen Off"),
       r: {
-        to: [{ shell_command: "osascript -e 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to not autohide menu bar'" }],
+        to: [{ shell_command: "~/.config/karabiner/scripts/run_applescript.sh 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to not autohide menu bar'" }],
         description: "Recording Mode (toggle menu bar)",
       },
       // hyperdash: shortcut usage dashboard (hammerspoon/hyperdash.lua)

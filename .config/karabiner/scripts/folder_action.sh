@@ -4,7 +4,7 @@
 # The last line on stdout is the confirmation text Tinycast shows.
 # Absolute binary paths: Tinycast may start this without the user's PATH.
 
-OSASCRIPT=/usr/bin/osascript
+LSAPPINFO=/usr/bin/lsappinfo
 OPEN=/usr/bin/open
 PBCOPY=/usr/bin/pbcopy
 PBPASTE=/usr/bin/pbpaste
@@ -15,6 +15,7 @@ AFPLAY=/usr/bin/afplay
 GIT=/usr/bin/git
 HERDR=/Users/xein/.local/bin/herdr
 REX=/Users/xein/.local/bin/rex
+RUN_APPLESCRIPT=$(dirname "$0")/run_applescript.sh
 
 FINDER_ID=com.apple.finder
 GHOSTTY_ID=com.mitchellh.ghostty
@@ -62,7 +63,8 @@ tilde() {
 
 # Prints the window folder, then each selected item, one per line.
 finder_paths() {
-  "$OSASCRIPT" <<'APPLESCRIPT'
+  local script
+  IFS= read -r -d '' script <<'APPLESCRIPT'
 tell application "Finder"
 	if (count of Finder windows) > 0 then
 		set base to POSIX path of (target of front Finder window as alias)
@@ -76,6 +78,7 @@ tell application "Finder"
 	return out
 end tell
 APPLESCRIPT
+  "$RUN_APPLESCRIPT" "$script"
 }
 
 # The focused herdr pane's folder; foreground_cwd wins over cwd.
@@ -85,21 +88,24 @@ herdr_pane_dir() {
 
 # The focused Rex pane's folder. Rex titles its front window
 # "<tab> - <session>", and its saved last-focused session goes stale, so
-# the title names the session; Rex's API then gives that session's active
-# tab, its focused pane, and the folder the pane's shell reported.
+# the title names the session. With no -b and no REX_BLOCK, rex block
+# call picks that session's active tab and its focused pane, and returns
+# the folder the pane's shell reported.
 rex_pane_dir() {
-  local title session block pwd
-  title=$("$OSASCRIPT" -e 'tell application "System Events" to tell process "Rex" to get name of window 1') || return
-  session=$("$REX" ls --json | "$JQ" -r --arg l "${title##* - }" 'first(.sessions[] | select(.label == $l) | .session_id) // empty')
+  local title session pwd
+  title=$("$RUN_APPLESCRIPT" 'tell application "System Events" to tell process "Rex" to get name of window 1') || return
+  # rex -s also matches labels without case and ID suffixes, so a title
+  # with no session part must not reach it.
+  [[ $title == *" - "* ]] || return
+  session=${title##* - }
   [ -n "$session" ] || return
-  block=$("$REX" api call session.view "{\"session_id\":\"$session\"}" | "$JQ" -r '.active_window_id as $w | first(.windows[] | select(.window_id == $w) | .focused_block_id) // empty')
-  [ -n "$block" ] || return
-  pwd=$("$REX" block call -s "$session" -b "$block" pwd | "$JQ" -r '.pwd // empty')
+  unset REX_BLOCK
+  pwd=$("$REX" block call -s "$session" pwd | "$JQ" -r '.pwd // empty')
   if [[ $pwd == file://* ]]; then
     pwd=/${pwd#file://*/}
     printf '%b' "${pwd//%/\\x}"
   else
-    "$REX" block call -s "$session" -b "$block" process | "$JQ" -r '.foreground.cwd // empty'
+    "$REX" block call -s "$session" process | "$JQ" -r '.foreground.cwd // empty'
   fi
 }
 
@@ -256,7 +262,11 @@ reveal_clipboard() {
   fi
 }
 
-front=$("$OSASCRIPT" -e 'tell application "System Events" to get bundle identifier of first process whose frontmost is true')
+# lsappinfo prints '"CFBundleIdentifier"="<id>"'; it answers in about
+# 8 ms, where asking System Events through osascript took about 128 ms.
+front=$("$LSAPPINFO" info -only bundleid "$("$LSAPPINFO" front)")
+front=${front#*=\"}
+front=${front%\"}
 
 case $front:$mode in
   "$FINDER_ID":copy)

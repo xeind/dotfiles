@@ -4,16 +4,16 @@
 # The last line on stdout is the confirmation text Tinycast shows.
 # Absolute binary paths: Tinycast may start this without the user's PATH.
 
-OSASCRIPT=/usr/bin/osascript
+RUN_APPLESCRIPT=$(dirname "$0")/run_applescript.sh
 PMSET=/usr/bin/pmset
 
 mode=$1
 
 # Runs AppleScript lines against Amphetamine.
 amphetamine() {
-  local args=(-e 'tell application "Amphetamine"')
-  for line in "$@"; do args+=(-e "$line"); done
-  "$OSASCRIPT" "${args[@]}" -e 'end tell'
+  local script='tell application "Amphetamine"' line
+  for line in "$@"; do script+=$'\n'$line; done
+  "$RUN_APPLESCRIPT" "$script"$'\nend tell'
 }
 
 # Turns the screen off in 1.5 s; the hotkey's own key releases would wake it
@@ -34,7 +34,7 @@ mole_awake() {
 
 # Presses Mole's Keep Screen On shortcut, ctrl-option-shift-command-A.
 press_mole_shortcut() {
-  "$OSASCRIPT" -e 'tell application "System Events" to keystroke "a" using {control down, option down, shift down, command down}'
+  "$RUN_APPLESCRIPT" 'tell application "System Events" to keystroke "a" using {control down, option down, shift down, command down}'
 }
 
 case $mode in
