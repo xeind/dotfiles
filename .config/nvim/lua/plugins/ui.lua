@@ -26,6 +26,9 @@ return {
 		event = { "BufReadPre", "BufNewFile" },
 		config = function()
 			require("gitsigns").setup({
+				-- feeds b:gitsigns_blame_line_dict to the lualine blame component, no inline text
+				current_line_blame = true,
+				current_line_blame_opts = { virt_text = false, delay = 1000 },
 				on_attach = function(bufnr)
 					local gitsigns = require("gitsigns")
 
@@ -98,8 +101,7 @@ return {
 	},
 	{
 		"stevearc/oil.nvim",
-		-- event = "VeryLazy",
-		cmd = { "Oil " },
+		lazy = false, -- so `nvim <dir>` opens oil
 		keys = {
 			{
 				"-",
@@ -158,7 +160,7 @@ return {
 			preset = "helix",
 			defaults = {},
 		},
-		keys = vim.g.have_nerd_font and {} or {
+		keys = {
 			{
 				"<leader>?",
 				function()
@@ -253,22 +255,6 @@ return {
 				open_fold_hl_timeout = 150,
 				close_fold_kinds_for_ft = {},
 			})
-
-			-- Ensure fold levels are properly set for all buffers
-			vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile", "BufWinEnter" }, {
-				group = vim.api.nvim_create_augroup("ufo_buffer_folds", { clear = true }),
-				callback = function(args)
-					-- Skip special buffers
-					local buftype = vim.bo[args.buf].buftype
-					if buftype == "nofile" or buftype == "terminal" or buftype == "prompt" then
-						return
-					end
-
-					-- Set buffer-local fold options
-					vim.wo.foldlevel = 99
-					vim.wo.foldenable = true
-				end,
-			})
 		end,
 	},
 	{
@@ -346,8 +332,6 @@ return {
 		event = "VeryLazy",
 		opts = function()
 			local fn = vim.fn
-			local last_git_check = 0
-			local git_check_interval = 300 -- 5 minutes (300 seconds)
 
 			-- Path display cache to prevent flickering
 			local path_cache = {}
@@ -383,10 +367,14 @@ return {
 			local git_check_interval = 300 -- 5 minutes (300 seconds)
 
 			local function update_git_cache()
-				-- Update ahead/behind
+				-- Ahead/behind of the repo that holds the current file, not of the cwd
+				local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
+				if not dir or fn.isdirectory(dir) == 0 then
+					dir = nil
+				end
 				local ahead_cmd = vim.system(
 					{ "git", "rev-list", "--count", "HEAD..@{upstream}" },
-					{ text = true },
+					{ text = true, cwd = dir },
 					function(result)
 						if result.code == 0 then
 							git_cache.behind_count = tonumber(result.stdout:match("(%d+)")) or 0
@@ -396,7 +384,7 @@ return {
 
 				local behind_cmd = vim.system(
 					{ "git", "rev-list", "--count", "@{upstream}..HEAD" },
-					{ text = true },
+					{ text = true, cwd = dir },
 					function(result)
 						if result.code == 0 then
 							git_cache.ahead_count = tonumber(result.stdout:match("(%d+)")) or 0
@@ -463,15 +451,15 @@ return {
 				return table.concat(parts, " ")
 			end
 
-			-- Autocmd to update git cache on relevant events
-			vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost" }, {
+			-- Autocmd to update git cache on relevant events; BufEnter so switching repos updates the counts
+			vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter" }, {
 				callback = function()
 					update_git_cache()
 				end,
 			})
 
 			-- Cache for buffer checks
-			local trailing_cache, mixed_cache = "", ""
+			local mixed_cache = ""
 			local last_indent_check = 0
 			local indent_check_throttle = 1000 -- 1 second throttle
 
@@ -483,20 +471,8 @@ return {
 				last_indent_check = now
 
 				if not vim.o.modifiable then
-					trailing_cache, mixed_cache = "", ""
+					mixed_cache = ""
 					return
-				end
-
-				-- Check trailing spaces
-				for i = 1, fn.line("$") do
-					if fn.match(fn.getline(i), [[\v\s+$]]) ~= -1 then
-						trailing_cache = string.format("%d~", i)
-						break
-					end
-				end
-				if trailing_cache == "" then
-					-- Check again to make sure we didn't miss anything
-					trailing_cache = ""
 				end
 
 				-- Check mixed indent
@@ -541,13 +517,6 @@ return {
 				end
 				return ""
 			end
-
-			-- Git blame cache and variables
-			local blame_cache = {}
-			local last_blame_line = {}
-			local blame_debounce_timer = nil
-			local BLAME_DELAY = 1000 -- 1000ms delay (1 second)
-			local BLAME_CACHE_SIZE = 50 -- LRU cache size per buffer
 
 			-- Calculate relative time
 			local function format_relative_time(timestamp)
@@ -608,180 +577,31 @@ return {
 				end
 			end
 
-			-- Update blame for current line
-			local function update_blame()
-				-- Only in normal mode
-				if vim.fn.mode() ~= "n" then
-					return
+			-- Blame for the cursor line, from gitsigns (current_line_blame); it tracks edits
+			local function current_blame()
+				local info = vim.b.gitsigns_blame_line_dict
+				if not info or info.author == "Not Committed Yet" then
+					return nil
 				end
-
-				local bufnr = vim.api.nvim_get_current_buf()
-				local line = vim.api.nvim_win_get_cursor(0)[1]
-
-				-- Check if already cached for this line
-				if blame_cache[bufnr] and blame_cache[bufnr][line] then
-					return
-				end
-
-				-- Check if this is a git repo
-				if not vim.b.gitsigns_status_dict then
-					return
-				end
-
-				local filepath = vim.api.nvim_buf_get_name(bufnr)
-				if filepath == "" then
-					return
-				end
-
-				-- Run git blame async
-				vim.system(
-					{ "git", "blame", "-L", string.format("%d,%d", line, line), "--porcelain", filepath },
-					{ text = true },
-					function(result)
-						if result.code ~= 0 then
-							return
-						end
-
-						local output = result.stdout
-						local author = output:match("author (.-)\n") or "Unknown"
-
-						-- Skip uncommitted/staged lines ("Not Committed Yet" or empty hash)
-						if author == "Not Committed Yet" or output:match("^0{40}") then
-							return
-						end
-
-						local timestamp = tonumber(output:match("author%-time (%d+)")) or os.time()
-
-						local initials = get_initials(author)
-						local time_str = format_relative_time(timestamp)
-						local color = get_blame_color(timestamp)
-
-						-- Initialize cache for buffer if needed
-						if not blame_cache[bufnr] then
-							blame_cache[bufnr] = {}
-						end
-
-						-- LRU cache management
-						local cache = blame_cache[bufnr]
-						local cache_count = 0
-						for _ in pairs(cache) do
-							cache_count = cache_count + 1
-						end
-
-						-- Remove oldest if cache is full
-						if cache_count >= BLAME_CACHE_SIZE then
-							local oldest_line = nil
-							local oldest_time = math.huge
-							for l, data in pairs(cache) do
-								if data.cached_at and data.cached_at < oldest_time then
-									oldest_time = data.cached_at
-									oldest_line = l
-								end
-							end
-							if oldest_line then
-								cache[oldest_line] = nil
-							end
-						end
-
-						-- Store with timestamp for LRU
-						cache[line] = {
-							text = initials .. " " .. time_str,
-							color = color,
-							cached_at = os.time(),
-						}
-
-						-- Force lualine refresh
-						vim.schedule(function()
-							vim.cmd("redrawstatus")
-						end)
-					end
-				)
+				return info
 			end
-
-			-- Debounced blame update
-			local function debounced_blame_update()
-				-- Cancel existing timer
-				if blame_debounce_timer then
-					blame_debounce_timer:stop()
-					blame_debounce_timer = nil
-				end
-
-				-- Set new timer
-				blame_debounce_timer = vim.defer_fn(function()
-					update_blame()
-				end, BLAME_DELAY)
-			end
-
-			-- Autocmds for blame updates
-			local blame_augroup = vim.api.nvim_create_augroup("LualineGitBlame", { clear = true })
-
-			vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
-				group = blame_augroup,
-				callback = function()
-					local bufnr = vim.api.nvim_get_current_buf()
-					local line = vim.api.nvim_win_get_cursor(0)[1]
-
-					-- Only update if line changed
-					if last_blame_line[bufnr] ~= line then
-						last_blame_line[bufnr] = line
-						debounced_blame_update()
-					end
-				end,
-			})
-
-			vim.api.nvim_create_autocmd({ "BufDelete" }, {
-				group = blame_augroup,
-				callback = function(args)
-					blame_cache[args.buf] = nil
-					last_blame_line[args.buf] = nil
-				end,
-			})
-
-			vim.api.nvim_create_autocmd({ "BufWritePost" }, {
-				group = blame_augroup,
-				callback = function(args)
-					-- Clear cache on save (commit info might change)
-					blame_cache[args.buf] = nil
-					debounced_blame_update()
-				end,
-			})
 
 			-- Get blame text for lualine
 			local function get_blame_text()
-				local bufnr = vim.api.nvim_get_current_buf()
-				local line = vim.api.nvim_win_get_cursor(0)[1]
-
-				if blame_cache[bufnr] and blame_cache[bufnr][line] then
-					return blame_cache[bufnr][line].text
+				local info = current_blame()
+				if not info then
+					return ""
 				end
-
-				return ""
+				return get_initials(info.author) .. " " .. format_relative_time(info.author_time)
 			end
 
 			-- Get blame color for lualine
 			local function get_blame_color_for_lualine()
-				local bufnr = vim.api.nvim_get_current_buf()
-				local line = vim.api.nvim_win_get_cursor(0)[1]
-
-				if blame_cache[bufnr] and blame_cache[bufnr][line] then
-					return blame_cache[bufnr][line].color
+				local info = current_blame()
+				if not info then
+					return { fg = "#808080" } -- Default gray
 				end
-
-				return { fg = "#808080" } -- Default gray
-			end
-
-			local get_active_lsp = function()
-				local clients = vim.lsp.get_clients({ bufnr = 0 })
-				if not next(clients) then
-					return "󰜺"
-				end
-				local buf_ft = vim.api.nvim_get_option_value("filetype", {})
-				for _, client in ipairs(clients) do
-					if client.config.filetypes and fn.index(client.config.filetypes, buf_ft) ~= -1 then
-						return client.name
-					end
-				end
-				return "󰜺"
+				return get_blame_color(info.author_time)
 			end
 
 			local monotone_theme = {
@@ -985,7 +805,6 @@ return {
 						},
 					},
 					lualine_x = {
-						-- { get_active_lsp },
 						{ "diagnostics", sources = { "nvim_diagnostic" } },
 						{
 							function()
@@ -996,12 +815,6 @@ return {
 							end,
 							color = { fg = "#FF6B6B" }, -- Red color for visibility
 						},
-						-- {
-						-- 	function()
-						-- 		return trailing_cache
-						-- 	end,
-						-- 	color = "WarningMsg",
-						-- },
 						{
 							function()
 								return mixed_cache
@@ -1028,7 +841,7 @@ return {
 					},
 					lualine_z = { "location" },
 				},
-				extensions = { "quickfix", "fugitive", "nvim-tree" },
+				extensions = { "quickfix" },
 			}
 		end,
 	},
