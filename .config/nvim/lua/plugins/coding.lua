@@ -159,18 +159,11 @@ return {
 		},
 	},
 	{
-		"norcalli/nvim-colorizer.lua",
+		"catgoose/nvim-colorizer.lua",
 		event = "BufReadPost",
-		config = function()
-			vim.opt.termguicolors = true
-			require("colorizer").setup({
-				"*", -- Highlight all files, but customize some specific file types
-				css = { css = true }, -- Enable all CSS features: rgb_fn, hsl_fn, names, RRGGBBAA
-				html = { names = true }, -- Enable named colors in HTML
-			}, {
-				mode = "background", -- Set the display mode. Options: 'foreground', 'background'
-			})
-		end,
+		opts = {
+			filetypes = { "*", css = { css = true }, html = { names = true } },
+		},
 	},
 	{
 		"ruicsh/tailwind-hover.nvim",

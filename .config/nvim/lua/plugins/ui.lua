@@ -476,7 +476,7 @@ return {
 			local indent_check_throttle = 1000 -- 1 second throttle
 
 			local function update_indent_caches()
-				local now = vim.loop.now()
+				local now = vim.uv.now()
 				if now - last_indent_check < indent_check_throttle then
 					return
 				end

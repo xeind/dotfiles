@@ -10,7 +10,7 @@ api.nvim_create_autocmd("TextYankPost", {
 	desc = "Highlight yanked text",
 	group = augroup("highlight_yank"),
 	callback = function()
-		vim.highlight.on_yank({
+		vim.hl.hl_op({
 			higroup = "IncSearch",
 			timeout = 60,
 		})
@@ -24,7 +24,7 @@ api.nvim_create_autocmd("BufWritePre", {
 	callback = function()
 		-- Skip for certain filetypes where trailing whitespace matters
 		local excluded_fts = { "markdown", "diff", "patch" }
-		if vim.tbl_contains(excluded_fts, vim.bo.filetype) then
+		if not vim.bo.modifiable or vim.tbl_contains(excluded_fts, vim.bo.filetype) then
 			return
 		end
 		local save_cursor = vim.fn.getpos(".")

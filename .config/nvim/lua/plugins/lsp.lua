@@ -213,13 +213,13 @@ return {
 
 				vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
 					group = highlight_augroup,
-					buffer = bufnr,
+					buf = bufnr,
 					callback = vim.lsp.buf.document_highlight,
 				})
 
 				vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
 					group = highlight_augroup,
-					buffer = bufnr,
+					buf = bufnr,
 					callback = vim.lsp.buf.clear_references,
 				})
 
@@ -229,17 +229,9 @@ return {
 						vim.lsp.util.buf_clear_references(event2.buf)
 						vim.api.nvim_clear_autocmds({
 							group = "LspDocumentHighlight",
-							buffer = event2.buf,
+							buf = event2.buf,
 						})
 					end,
-				})
-			end
-
-			local function setup_codelens(bufnr)
-				vim.lsp.codelens.refresh()
-				vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "InsertLeave" }, {
-					buffer = bufnr,
-					callback = vim.lsp.codelens.refresh,
 				})
 			end
 
@@ -276,8 +268,10 @@ return {
 						end
 						if client:supports_method(vim.lsp.protocol.Methods.textDocument_codeLens, event.buf) then
 							-- Skip codelens for lua_ls (causes "0 references, Unresolved lens..." spam)
-							if client.name ~= "lua_ls" then
-								setup_codelens(event.buf)
+							if client.name == "lua_ls" then
+								vim.lsp.codelens.enable(false, { client_id = client.id })
+							else
+								vim.lsp.codelens.enable(true, { bufnr = event.buf })
 							end
 						end
 						if client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf) then

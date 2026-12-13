@@ -266,7 +266,7 @@ return {
 						return
 					end
 					return {
-						lsp_fallback = true,
+						lsp_format = "fallback",
 						timeout_ms = 400,
 					}
 				end,
@@ -353,8 +353,8 @@ return {
 		"lervag/vimtex",
 		-- lazy = false, -- we don't want to lazy load VimTeX
 		ft = { "tex", "plaintex", "bib" },
-		tag = "v2.18", -- last release before VimTeX required nvim 0.12.4; unpin after upgrading nvim
 		init = function()
+			vim.g.vimtex_preview_enabled = 0 -- in-terminal image preview; Skim is the viewer
 			-- VimTeX configuration goes here, e.g.
 			vim.g.vimtex_view_method = "skim"
 			vim.g.context_pdf_viewer = "skim"
