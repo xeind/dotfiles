@@ -7,6 +7,13 @@ if [[ -n $REX_BLOCK && -o login && -o interactive && -z $ZSH_EXECUTION_STRING ]]
     __rex_nu_after_resume() { (( ${#rex_argv} )) || exec nu; }
     precmd_functions+=(__rex_nu_after_resume)
   else
+    # Rex resumed nothing in this pane. resume_rex_harnesses keeps its own record of the
+    # harness conversation each pane ran, for the cases Rex loses. Only the
+    # pane's first shell, the one login starts, resumes from it.
+    if [[ -r ${RESUME_REX_HARNESSES_STATE:-~/.local/state/resume-rex-harnesses}/${REX_BLOCK#block:} && $(ps -o comm= -p $PPID) == *login ]] &&
+      pane_command=$(~/dev/rex-tracks/bin/rex-tracks command); then
+      RESUME_REX_HARNESSES_COMMAND=$pane_command exec nu -e 'let command = ($env.RESUME_REX_HARNESSES_COMMAND | lines); hide-env RESUME_REX_HARNESSES_COMMAND; run-external ...$command'
+    fi
     exec nu
   fi
 fi
