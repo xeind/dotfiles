@@ -6,6 +6,11 @@
       "enabled": true,
       "type": "local"
     },
+    "rex-pack": {
+      "command": ["/Users/xein/dev/rex-pack/bin/rex-pack", "mcp"],
+      "enabled": true,
+      "type": "local"
+    },
     "github": {
       "headers": {
         "Authorization": "Bearer {env:GITHUB_TOKEN}"
