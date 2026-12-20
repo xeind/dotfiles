@@ -1,7 +1,7 @@
-// Tells resume_rex_harnesses which session OpenCode shows in this Rex pane, so
+// Tells rex-tracks which session OpenCode shows in this Rex pane, so
 // ~/.zshrc can start it again after a restart. Rex does not resume OpenCode
 // itself: OpenCode reports no resume command to it. See
-// ~/.dotfiles/.local/bin/resume_rex_harnesses.
+// ~/dev/rex-tracks/internal/restore.
 //
 // A TUI plugin (OpenCode 2.x loads this folder's tui.js, named in cli.json),
 // because OpenCode's server is shared by every pane and only the TUI knows

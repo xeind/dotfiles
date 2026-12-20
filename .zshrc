@@ -7,7 +7,7 @@ if [[ -n $REX_BLOCK && -o login && -o interactive && -z $ZSH_EXECUTION_STRING ]]
     __rex_nu_after_resume() { (( ${#rex_argv} )) || exec nu; }
     precmd_functions+=(__rex_nu_after_resume)
   else
-    # Rex resumed nothing in this pane. resume_rex_harnesses keeps its own record of the
+    # Rex resumed nothing in this pane. rex-tracks keeps its own record of the
     # harness conversation each pane ran, for the cases Rex loses. Only the
     # pane's first shell, the one login starts, resumes from it.
     if [[ -r ${RESUME_REX_HARNESSES_STATE:-~/.local/state/resume-rex-harnesses}/${REX_BLOCK#block:} && $(ps -o comm= -p $PPID) == *login ]] &&
