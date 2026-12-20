@@ -26,6 +26,10 @@ plugins=(sudo zsh-autosuggestions zsh-syntax-highlighting)
 # Instant prompt renders the prompt twice.
 typeset -g POWERLEVEL9K_INSTANT_PROMPT=off
 
+# Skips the completion folder permission check (compaudit), about 60 ms per
+# shell. Run `compaudit` by hand to check those folders.
+ZSH_DISABLE_COMPFIX=true
+
 source $ZSH/oh-my-zsh.sh
 
 function cling() {
@@ -53,26 +57,38 @@ bindkey '^A' beginning-of-line
 bindkey '^N' menu-complete
 bindkey '^P' reverse-menu-complete
 
+# Sources the setup code a command prints, saved in ~/.cache/zsh-init so
+# the command runs only when its binary is newer than the saved copy.
+# The file name comes from the whole command line, so new flags save anew.
+# Only for commands whose output never changes between shells: mise's
+# output holds the current PATH, so mise stays uncached below.
+_source_cached_init() {
+  local binary=${commands[$1]}
+  [[ -n $binary ]] || return
+  local cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh-init/${(j:_:)${@//[^A-Za-z0-9-]/}}.zsh
+  if [[ ! -s $cache || $binary -nt $cache ]]; then
+    mkdir -p ${cache:h}
+    "$@" >| $cache || { rm -f $cache; return 1; }
+  fi
+  source $cache
+}
+
 # fzf: Ctrl + T files, Alt + C cd
-source <(fzf --zsh)
+_source_cached_init fzf --zsh
 
 # atuin: Ctrl + R history, shared with nushell. Loads after fzf to take
 # Ctrl + R; Up stays zsh's own history.
-eval "$(atuin init zsh --disable-up-arrow)"
+_source_cached_init atuin init zsh --disable-up-arrow
 
 # zoxide: `z <part of a path>` jumps to a folder visited before
-eval "$(zoxide init zsh)"
+_source_cached_init zoxide init zsh
 
 alias skim='/Applications/Skim.app/Contents/MacOS/Skim'
 alias vi="$EDITOR"
 
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-eval "$(mise activate zsh)"
-
-# opencode
+# opencode; before mise activate, so mise's tools stay first in PATH
 export PATH=/Users/xein/.opencode/bin:$PATH
 
-
-# Added by Antigravity CLI installer
-export PATH="/Users/xein/.local/bin:$PATH"
+eval "$(mise activate zsh)"
