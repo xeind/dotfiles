@@ -1472,13 +1472,12 @@ private func insight(_ kind: InsightKind, in report: InsightReport) -> Insight? 
             Binding(layer: "v", key: "q", label: "Left Click", category: "pointer"),
             Binding(layer: "o", key: "t", label: "Ghostty", category: "app-launch"),
         ] + "abcd".map { Binding(layer: "s", key: String($0), label: "x", category: "system") }
-        let lines =
-            daily("w", "u", from: 1, [14, 14, 14, 14, 14, 15, 15])
-            + daily("w", "u", from: 8, [43, 43, 43, 43, 43, 43, 42])
-            + presses(6, "o", "t", day: "2026-09-20") + presses(6, "o", "t", day: "2026-09-21")
-            + (0..<5).map { line("\(oct(10))T08:01:0\($0)", "v", "q") }
-            + (0..<5).map { line("\(oct(11))T08:01:0\($0)", "v", "q") }
-            + presses(2, "x", "q", day: "2026-08-02") + presses(1, "x", "q", day: "2026-08-03")
+        var lines = daily("w", "u", from: 1, [14, 14, 14, 14, 14, 15, 15])
+        lines += daily("w", "u", from: 8, [43, 43, 43, 43, 43, 43, 42])
+        lines += presses(6, "o", "t", day: "2026-09-20") + presses(6, "o", "t", day: "2026-09-21")
+        lines += (0..<5).map { line("\(oct(10))T08:01:0\($0)", "v", "q") }
+        lines += (0..<5).map { line("\(oct(11))T08:01:0\($0)", "v", "q") }
+        lines += presses(2, "x", "q", day: "2026-08-02") + presses(1, "x", "q", day: "2026-08-03")
         let result = report(lines, bindings: bindings)
         // Seven of eleven rules fire: this log has no pairs, doubles or reversals, and Previous Tab
         // is used every day, so uptake does not. Changes come first, then patterns, timing and

@@ -64,7 +64,7 @@
   },
   {
     "layer": "o",
-    "key": "1",
+    "key": "w",
     "label": "Bitwarden",
     "category": "app-launch",
     "app": "Bitwarden"
@@ -145,18 +145,6 @@
     "label": "Zed",
     "category": "app-launch",
     "app": "Zed"
-  },
-  {
-    "layer": "w",
-    "key": "1",
-    "label": "Top left sixth",
-    "category": "window-arrangement"
-  },
-  {
-    "layer": "w",
-    "key": "3",
-    "label": "Top right sixth",
-    "category": "window-arrangement"
   },
   {
     "layer": "w",
@@ -244,25 +232,25 @@
   },
   {
     "layer": "w",
-    "key": "up_arrow",
+    "key": "p",
     "label": "Move up",
     "category": "window-arrangement"
   },
   {
     "layer": "w",
-    "key": "down_arrow",
+    "key": "slash",
     "label": "Move down",
     "category": "window-arrangement"
   },
   {
     "layer": "w",
-    "key": "right_arrow",
+    "key": "period",
     "label": "Move right",
     "category": "window-arrangement"
   },
   {
     "layer": "w",
-    "key": "left_arrow",
+    "key": "comma",
     "label": "Move left",
     "category": "window-arrangement"
   },
@@ -292,13 +280,13 @@
   },
   {
     "layer": "w",
-    "key": "equal_sign",
+    "key": "g",
     "label": "Larger",
     "category": "window-arrangement"
   },
   {
     "layer": "w",
-    "key": "hyphen",
+    "key": "v",
     "label": "Smaller",
     "category": "window-arrangement"
   },

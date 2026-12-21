@@ -9,8 +9,6 @@ MODIFIERS=1835008 # ⌃ 262144 + ⌥ 524288 + ⌘ 1048576
 
 # Rectangle action, macOS virtual key code
 BINDINGS=(
-  "topLeftSixth 18"       # 1
-  "topRightSixth 20"      # 3
   "previousDisplay 16"    # y
   "nextDisplay 31"        # o
   "topHalf 40"            # k
@@ -24,19 +22,22 @@ BINDINGS=(
   "bottomRight 2"         # d
   "center 1"              # s
   "specified 7"           # x
-  "moveUp 126"            # up arrow
-  "moveDown 125"          # down arrow
-  "moveRight 124"         # right arrow
-  "moveLeft 123"          # left arrow
+  "moveUp 35"             # p
+  "moveDown 44"           # /
+  "moveRight 47"          # .
+  "moveLeft 43"           # ,
   "bottomLeftSixth 6"     # z
   "bottomRightSixth 8"    # c
   "almostMaximize 36"     # return
   "restore 51"            # delete
-  "larger 24"             # =
-  "smaller 27"            # -
+  "larger 5"              # g
+  "smaller 9"             # v
 )
 
 for binding in "${BINDINGS[@]}"; do
   read -r action key_code <<< "$binding"
   defaults write "$DOMAIN" "$action" -dict keyCode -int "$key_code" modifierFlags -int "$MODIFIERS"
 done
+
+defaults delete "$DOMAIN" topLeftSixth 2>/dev/null || true
+defaults delete "$DOMAIN" topRightSixth 2>/dev/null || true

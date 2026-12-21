@@ -1628,6 +1628,7 @@ var HyperdashModel = (() => {
     ArrowUp: "up_arrow", ArrowDown: "down_arrow", ArrowLeft: "left_arrow", ArrowRight: "right_arrow",
     Enter: "return_or_enter", Backspace: "delete_or_backspace",
     " ": "spacebar", ";": "semicolon", "=": "equal_sign", "-": "hyphen",
+    ",": "comma", ".": "period", "/": "slash",
   };
   const NAMED_VALUES = new Set(Object.values(NAMED_KEYS));
   const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -2925,6 +2926,7 @@ const KEY_ROWS = [
 const KEY_SYMBOLS = {
   semicolon: ";", spacebar: "␣", return_or_enter: "↵",
   delete_or_backspace: "⌫", equal_sign: "=", hyphen: "-",
+  comma: ",", period: ".", slash: "/",
   up_arrow: "↑", down_arrow: "↓", left_arrow: "←", right_arrow: "→",
 };
 

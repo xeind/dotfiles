@@ -72,7 +72,7 @@ const rules: KarabinerRules[] = [
 
     // o = "Open" applications
     o: {
-      1: app("Bitwarden"),
+      w: app("Bitwarden"),
       b: app("Firefox"),
       z: app("Zen Browser"),
       d: app("Discord"),
@@ -91,8 +91,6 @@ const rules: KarabinerRules[] = [
     w: {
       spacebar: { to: [{ key_code: "mission_control" }], description: "Mission Control" },
       // Rectangle chords; keep in step with scripts/configure_rectangle_shortcuts.sh
-      1: rectangle("1", "top-left-sixth"),
-      3: rectangle("3", "top-right-sixth"),
       y: rectangle("y", "previous-display"),
       o: rectangle("o", "next-display"),
       k: rectangle("k", "top-half"),
@@ -106,16 +104,16 @@ const rules: KarabinerRules[] = [
       d: rectangle("d", "bottom-right"),
       s: rectangle("s", "center"),
       x: rectangle("x", "specified"),
-      up_arrow: rectangle("up_arrow", "move-up"),
-      down_arrow: rectangle("down_arrow", "move-down"),
-      right_arrow: rectangle("right_arrow", "move-right"),
-      left_arrow: rectangle("left_arrow", "move-left"),
+      p: rectangle("p", "move-up"),
+      slash: rectangle("slash", "move-down"),
+      period: rectangle("period", "move-right"),
+      comma: rectangle("comma", "move-left"),
       z: rectangle("z", "bottom-left-sixth"),
       c: rectangle("c", "bottom-right-sixth"),
       return_or_enter: rectangle("return_or_enter", "almost-maximize"),
       delete_or_backspace: rectangle("delete_or_backspace", "restore"),
-      equal_sign: rectangle("equal_sign", "larger"),
-      hyphen: rectangle("hyphen", "smaller"),
+      g: rectangle("g", "larger"),
+      v: rectangle("v", "smaller"),
       semicolon: {
         description: "Window: Hide",
         to: [

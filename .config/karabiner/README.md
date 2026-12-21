@@ -9,8 +9,9 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 - **O**pening Applications
 - **B**rowser Sites
 - **C**lipboard Actions
+- **F**inder Actions
 - **S**ystem Settings
-- **R**aycast Actions
+- **R**un / Launcher Actions (Tinycast)
 
 ## Controls
 
@@ -24,11 +25,14 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 | l        | Move Right                                | →           |
 | u        | Page Down                                 | PageDown    |
 | i        | Page Up                                   | PageUp      |
-| q        | Mouse Button 1                            | Left Click  |
-| e        | Mouse Button 2                            | Right Click |
-| spacebar | [ Homerow ](https://homerow.app) Clicking | Ctrl+Cmd+F1 |
-| s        | [ Homerow ](https://homerow.app) Scroll   | Ctrl+Cmd+F2 |
-| f        | [ Homerow ](https://homerow.app) Find     | Ctrl+Cmd+F3 |
+| q        | Mouse Button 1  | Left Click  |
+| e        | Mouse Button 2  | Right Click |
+| b        | Move Word Left  | Opt+←       |
+| m        | Move Word Right | Opt+→       |
+| n        | Delete Word     | Opt+⌫       |
+| spacebar | Tockpad Click   | Ctrl+Cmd+F1 |
+| s        | Tockpad Scroll  | Ctrl+Cmd+F2 |
+| f        | Tockpad Search  | Ctrl+Cmd+F3 |
 
 # Hyper + B (Browser)
 
@@ -48,15 +52,17 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 
 | Key | Application | Function               |
 | --- | ----------- | ---------------------- |
-| 1   | Bitwarden   | Open password manager  |
+| w   | Bitwarden   | Open password manager  |
 | b   | Firefox     | Launch Firefox browser |
 | z   | Zen Browser | Launch Zen             |
 | d   | Discord     | Launch Discord client  |
 | t   | Ghostty     | Open terminal emulator |
+| r   | Rex         | Launch Rex             |
 | m   | Obsidian    | Launch knowledge base  |
 | f   | Finder      | Open file manager      |
 | n   | Things3     | Launch task manager    |
 | p   | Skim        | Launch PDF viewer      |
+| h   | Helium      | Launch Helium browser  |
 | c   | Zed         | Launch code editor     |
 
 # Hyper + W (Window)
@@ -64,8 +70,6 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 | Key                 | Action               | Description                     |
 | ------------------- | -------------------- | ------------------------------- |
 | spacebar            | Mission Control      | Open macOS Mission Control      |
-| 1                   | Top-Left Sixth       | Snap window to top-left sixth   |
-| 3                   | Top-Right Sixth      | Snap window to top-right sixth  |
 | y                   | Previous Display     | Move to previous monitor        |
 | o                   | Next Display         | Move to next monitor            |
 | k                   | Top Half             | Top half of screen              |
@@ -79,21 +83,21 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 | d                   | Bottom-Right Quarter | Snap to bottom-right quarter    |
 | s                   | Center               | Center window on screen         |
 | x                   | Reasonable Size      | Resizes to ideal central bounds |
-| up_arrow            | Move Up              | Move window up                  |
-| down_arrow          | Move Down            | Move window down                |
-| right_arrow         | Move Right           | Move window right               |
-| left_arrow          | Move Left            | Move window left                |
+| p                   | Move Up              | Move window up                  |
+| / (slash)           | Move Down            | Move window down                |
+| . (period)          | Move Right           | Move window right               |
+| , (comma)           | Move Left            | Move window left                |
 | z                   | Bottom-Left Sixth    | Snap to bottom-left sixth       |
 | c                   | Bottom-Right Sixth   | Snap to bottom-right sixth      |
 | return_or_enter     | Almost Maximize      | Large but not full screen       |
 | delete_or_backspace | Restore              | Undo size/location changes      |
-| equal_sign          | Make Larger          | Increase window size            |
-| hyphen              | Make Smaller         | Decrease window size            |
+| g                   | Make Larger          | Increase window size            |
+| v                   | Make Smaller         | Decrease window size            |
 | ; (semicolon)       | Hide Window          | Send Cmd+H to hide              |
 | r                   | Previous Tab         | Ctrl+Shift+Tab                  |
 | t                   | Next Tab             | Ctrl+Tab                        |
-| u                   | Previous Tab         | Cmd+Ctrl+Shift+Tab              |
-| i                   | Next Tab             | Cmd+Ctrl+Tab                    |
+| u                   | Previous Tab         | Ctrl+Shift+Tab                  |
+| i                   | Next Tab             | Ctrl+Tab                        |
 | n                   | Next Window          | Cmd+Tilde (~)                   |
 | b                   | Back Navigation      | Cmd+[                           |
 | m                   | Forward Navigation   | Cmd+]                           |
@@ -112,25 +116,37 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 | z                   | Close Overlays           | Ctrl+Cmd+F5  |
 | delete_or_backspace | Clipboard History        | Ctrl+Cmd+F4  |
 
+# Hyper + F (Finder / Tinycast)
+
+| Key | Action             | Mapping      |
+| --- | ------------------ | ------------ |
+| p   | Copy Path          | Ctrl+Opt+⇧+P |
+| o   | Open in Finder     | Ctrl+Opt+⇧+O |
+| r   | Reveal Copied Path | Ctrl+Opt+⇧+R |
+
 # Hyper + S (System)
 
-| Key | Action             | Mapping / Command                               |
-| --- | ------------------ | ----------------------------------------------- |
-| u   | Volume Up          | `volume_increment`                              |
-| j   | Volume Down        | `volume_decrement`                              |
-| i   | Brightness Up      | `display_brightness_increment`                  |
-| k   | Brightness Down    | `display_brightness_decrement`                  |
-| l   | Lock MacBook       | Cmd+Ctrl+Q                                      |
-| p   | System Preferences | Open macOS System Preferences                   |
-| d   | Toggle DND         | F19 → macOS "Turn Do Not Disturb On/Off" hotkey |
-| c   | Open Camera        | Raycast System → Camera                         |
-| v   | Toggle Audio Hijack | Opens it (Clean Mic auto-runs) or quits it     |
-| r   | Recording Mode     | Hide or show the menu bar (toggle)              |
+| Key | Action                    | Mapping / Command                               |
+| --- | ------------------------- | ----------------------------------------------- |
+| u   | Volume Up                 | `volume_increment`                              |
+| j   | Volume Down               | `volume_decrement`                              |
+| i   | Brightness Up             | `display_brightness_increment`                  |
+| k   | Brightness Down           | `display_brightness_decrement`                  |
+| l   | Lock MacBook              | Cmd+Ctrl+Q                                      |
+| n   | Open Notification Center  | `open_notification_center.sh`                   |
+| m   | Dismiss Notifications     | `dismiss_notifications.applescript`             |
+| p   | System Settings           | Open macOS System Settings                      |
+| d   | Toggle DND                | F19 → macOS "Turn Do Not Disturb On/Off" hotkey |
+| c   | Open Camera               | Tinycast: Open Camera                           |
+| v   | Toggle Audio Hijack       | Opens it (Clean Mic auto-runs) or quits it      |
+| a   | Toggle Awake              | Tinycast: Toggle Awake                          |
+| h   | Hold Screen On            | Tinycast: Hold Screen On                        |
+| x   | Screen Off                | Tinycast: Screen Off                            |
+| r   | Recording Mode            | Hide or show the menu bar (toggle)              |
+| q   | Hyperdash                 | `/opt/homebrew/bin/hs -c 'hyperdash.toggle()'`  |
 
-# Hyper + R (Raycast)
+# Hyper + R (Launcher / Tinycast)
 
-| Key | Action       | Command                                       |
-| --- | ------------ | --------------------------------------------- |
-| c   | Color Picker | Raycast: Color Picker Extension               |
-| j   | Dismiss All  | Raycast Script Command: Dismiss Notifications |
-| e   | Emoji Picker | Raycast: Emoji & Symbols Extension            |
+| Key | Action       | Mapping      |
+| --- | ------------ | ------------ |
+| e   | Search Emoji | Ctrl+Opt+⇧+E |

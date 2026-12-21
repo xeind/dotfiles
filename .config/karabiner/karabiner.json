@@ -497,7 +497,7 @@
                       "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
                       "payload": {
                         "layer": "o",
-                        "key": "1"
+                        "key": "w"
                       }
                     }
                   },
@@ -512,7 +512,7 @@
                 "description": "Open -a 'Bitwarden.app'",
                 "type": "basic",
                 "from": {
-                  "key_code": "1",
+                  "key_code": "w",
                   "modifiers": {
                     "optional": [
                       "any"
@@ -1005,82 +1005,6 @@
                   {
                     "type": "variable_if",
                     "name": "hyper",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "to": [
-                  {
-                    "send_user_command": {
-                      "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
-                      "payload": {
-                        "layer": "w",
-                        "key": "1"
-                      }
-                    }
-                  },
-                  {
-                    "key_code": "1",
-                    "modifiers": [
-                      "left_control",
-                      "left_option",
-                      "left_command"
-                    ]
-                  }
-                ],
-                "description": "Window: top-left-sixth",
-                "type": "basic",
-                "from": {
-                  "key_code": "1",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper_sublayer_w",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "to": [
-                  {
-                    "send_user_command": {
-                      "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
-                      "payload": {
-                        "layer": "w",
-                        "key": "3"
-                      }
-                    }
-                  },
-                  {
-                    "key_code": "3",
-                    "modifiers": [
-                      "left_control",
-                      "left_option",
-                      "left_command"
-                    ]
-                  }
-                ],
-                "description": "Window: top-right-sixth",
-                "type": "basic",
-                "from": {
-                  "key_code": "3",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper_sublayer_w",
                     "value": 1
                   }
                 ]
@@ -1619,12 +1543,12 @@
                       "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
                       "payload": {
                         "layer": "w",
-                        "key": "up_arrow"
+                        "key": "p"
                       }
                     }
                   },
                   {
-                    "key_code": "up_arrow",
+                    "key_code": "p",
                     "modifiers": [
                       "left_control",
                       "left_option",
@@ -1635,7 +1559,7 @@
                 "description": "Window: move-up",
                 "type": "basic",
                 "from": {
-                  "key_code": "up_arrow",
+                  "key_code": "p",
                   "modifiers": {
                     "optional": [
                       "any"
@@ -1657,12 +1581,12 @@
                       "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
                       "payload": {
                         "layer": "w",
-                        "key": "down_arrow"
+                        "key": "slash"
                       }
                     }
                   },
                   {
-                    "key_code": "down_arrow",
+                    "key_code": "slash",
                     "modifiers": [
                       "left_control",
                       "left_option",
@@ -1673,7 +1597,7 @@
                 "description": "Window: move-down",
                 "type": "basic",
                 "from": {
-                  "key_code": "down_arrow",
+                  "key_code": "slash",
                   "modifiers": {
                     "optional": [
                       "any"
@@ -1695,12 +1619,12 @@
                       "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
                       "payload": {
                         "layer": "w",
-                        "key": "right_arrow"
+                        "key": "period"
                       }
                     }
                   },
                   {
-                    "key_code": "right_arrow",
+                    "key_code": "period",
                     "modifiers": [
                       "left_control",
                       "left_option",
@@ -1711,7 +1635,7 @@
                 "description": "Window: move-right",
                 "type": "basic",
                 "from": {
-                  "key_code": "right_arrow",
+                  "key_code": "period",
                   "modifiers": {
                     "optional": [
                       "any"
@@ -1733,12 +1657,12 @@
                       "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
                       "payload": {
                         "layer": "w",
-                        "key": "left_arrow"
+                        "key": "comma"
                       }
                     }
                   },
                   {
-                    "key_code": "left_arrow",
+                    "key_code": "comma",
                     "modifiers": [
                       "left_control",
                       "left_option",
@@ -1749,7 +1673,7 @@
                 "description": "Window: move-left",
                 "type": "basic",
                 "from": {
-                  "key_code": "left_arrow",
+                  "key_code": "comma",
                   "modifiers": {
                     "optional": [
                       "any"
@@ -1923,12 +1847,12 @@
                       "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
                       "payload": {
                         "layer": "w",
-                        "key": "equal_sign"
+                        "key": "g"
                       }
                     }
                   },
                   {
-                    "key_code": "equal_sign",
+                    "key_code": "g",
                     "modifiers": [
                       "left_control",
                       "left_option",
@@ -1939,7 +1863,7 @@
                 "description": "Window: larger",
                 "type": "basic",
                 "from": {
-                  "key_code": "equal_sign",
+                  "key_code": "g",
                   "modifiers": {
                     "optional": [
                       "any"
@@ -1961,12 +1885,12 @@
                       "endpoint": "/Users/xein/.local/state/karabiner/usage.sock",
                       "payload": {
                         "layer": "w",
-                        "key": "hyphen"
+                        "key": "v"
                       }
                     }
                   },
                   {
-                    "key_code": "hyphen",
+                    "key_code": "v",
                     "modifiers": [
                       "left_control",
                       "left_option",
@@ -1977,7 +1901,7 @@
                 "description": "Window: smaller",
                 "type": "basic",
                 "from": {
-                  "key_code": "hyphen",
+                  "key_code": "v",
                   "modifiers": {
                     "optional": [
                       "any"

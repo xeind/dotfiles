@@ -292,7 +292,8 @@ test("routeKey: layer page selects every kind of binding key", () => {
   const expectations = {
     ArrowUp: "up_arrow", ArrowDown: "down_arrow", ArrowLeft: "left_arrow", ArrowRight: "right_arrow",
     Enter: "return_or_enter", Backspace: "delete_or_backspace", " ": "spacebar",
-    ";": "semicolon", "=": "equal_sign", "-": "hyphen", "1": "1", u: "u", I: "i",
+    ";": "semicolon", "=": "equal_sign", "-": "hyphen",
+    ",": "comma", ".": "period", "/": "slash", "1": "1", u: "u", I: "i",
   };
   for (const [name, key] of Object.entries(expectations)) {
     assert.deepEqual(plain(M.routeKey(ctx, { key: name })), { type: "select", key }, name);
