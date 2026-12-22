@@ -19,3 +19,15 @@ do
   if not ok then rex.log("rex-undo: not loaded: " .. tostring(err)) end
 end
 -- rex-undo end
+-- rex-tracks: resume any agent's past session for this folder (~/dev/rex-tracks)
+do
+  local ok, err = pcall(function()
+    local home = os.getenv("HOME")
+    dofile(home .. "/dev/rex-tracks/lua/rex-tracks/init.lua").setup{
+      binary = home .. "/dev/rex-tracks/bin/rex-tracks",
+    }
+  end)
+  if not ok then rex.log("rex-tracks: not loaded: " .. tostring(err)) end
+end
+-- rex-tracks reports agy's resume command; Rex ships no rule to trust it.
+rex.set("resume.trust.agy", { command = { "agy", "--conversation", rex.match.uuid } })
