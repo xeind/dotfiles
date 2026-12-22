@@ -11,7 +11,7 @@ import { execFile } from "node:child_process"
 const ROUTE_POLL_INTERVAL_MS = 2000
 
 export default {
-  id: "rex.resume-harnesses",
+  id: "rex.tracks",
   setup(api) {
     if (!process.env.REX_BLOCK) return
     let recorded

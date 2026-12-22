@@ -8,7 +8,7 @@
 		<string>/Users/xein/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
 	</dict>
 	<key>Label</key>
-	<string>com.xein.resume-rex-harnesses</string>
+	<string>com.xein.rex-tracks</string>
 	<key>LowPriorityIO</key>
 	<true/>
 	<key>Nice</key>
@@ -25,8 +25,8 @@
 	<key>RunAtLoad</key>
 	<true/>
 	<key>StandardErrorPath</key>
-	<string>/Users/xein/Library/Logs/resume-rex-harnesses.log</string>
+	<string>/Users/xein/Library/Logs/rex-tracks.log</string>
 	<key>StandardOutPath</key>
-	<string>/Users/xein/Library/Logs/resume-rex-harnesses.log</string>
+	<string>/Users/xein/Library/Logs/rex-tracks.log</string>
 </dict>
 </plist>
