@@ -104,16 +104,12 @@ const rules: KarabinerRules[] = [
       d: rectangle("d", "bottom-right"),
       s: rectangle("s", "center"),
       x: rectangle("x", "specified"),
-      p: rectangle("p", "move-up"),
-      slash: rectangle("slash", "move-down"),
-      period: rectangle("period", "move-right"),
-      comma: rectangle("comma", "move-left"),
       z: rectangle("z", "bottom-left-sixth"),
       c: rectangle("c", "bottom-right-sixth"),
       return_or_enter: rectangle("return_or_enter", "almost-maximize"),
       delete_or_backspace: rectangle("delete_or_backspace", "restore"),
-      g: rectangle("g", "larger"),
-      v: rectangle("v", "smaller"),
+      period: rectangle("period", "larger"),
+      comma: rectangle("comma", "smaller"),
       semicolon: {
         description: "Window: Hide",
         to: [
@@ -123,21 +119,22 @@ const rules: KarabinerRules[] = [
           },
         ],
       },
+      // Each tap while W is held moves the current tab one place (Firefox shortcut)
       r: {
-        description: "Window: Previous Tab",
+        description: "Window: Move Tab Left",
         to: [
           {
-            key_code: "tab",
+            key_code: "page_up",
             modifiers: ["right_control", "right_shift"],
           },
         ],
       },
       t: {
-        description: "Window: Next Tab",
+        description: "Window: Move Tab Right",
         to: [
           {
-            key_code: "tab",
-            modifiers: ["right_control"],
+            key_code: "page_down",
+            modifiers: ["right_control", "right_shift"],
           },
         ],
       },
@@ -374,6 +371,13 @@ const rules: KarabinerRules[] = [
       i: {
         to: [{ key_code: "page_up" }],
       },
+      // Left-hand paging (right hand stays on trackpad or trackball)
+      w: {
+        to: [{ key_code: "page_up" }],
+      },
+      s: {
+        to: [{ key_code: "page_down" }],
+      },
       q: {
         to: [{ pointing_button: "button1" }],
       },
@@ -414,7 +418,7 @@ const rules: KarabinerRules[] = [
         description: "Tockpad: Click",
         to: [{ key_code: "f1", modifiers: ["left_control", "left_command"] }],
       },
-      s: {
+      x: {
         description: "Tockpad: Scroll",
         to: [{ key_code: "f2", modifiers: ["left_control", "left_command"] }],
       },

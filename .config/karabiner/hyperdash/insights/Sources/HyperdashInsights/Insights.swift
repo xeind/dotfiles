@@ -765,11 +765,7 @@ let oppositePairs: [(Combo, Combo)] = [
     // Previous display, Next display
     (Combo(layer: "w", key: "y"), Combo(layer: "w", key: "o")),
     // Larger, Smaller
-    (Combo(layer: "w", key: "g"), Combo(layer: "w", key: "v")),
-    // Move left, Move right
-    (Combo(layer: "w", key: "comma"), Combo(layer: "w", key: "period")),
-    // Move up, Move down
-    (Combo(layer: "w", key: "p"), Combo(layer: "w", key: "slash")),
+    (Combo(layer: "w", key: "period"), Combo(layer: "w", key: "comma")),
     // Volume increment, Volume decrement
     (Combo(layer: "s", key: "u"), Combo(layer: "s", key: "j")),
     // Display brightness increment, Display brightness decrement

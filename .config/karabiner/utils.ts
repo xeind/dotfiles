@@ -250,7 +250,7 @@ const CATEGORY_OVERRIDES: Record<string, Category> = {
     "w n": "window-switching", // next window (cmd + `)
     "w semicolon": "window-switching", // hide the app (cmd + h)
     "v spacebar": "pointer", // Tockpad: Click
-    "v s": "page-navigation", // Tockpad: Scroll
+    "v x": "page-navigation", // Tockpad: Scroll
     "v f": "pointer", // Tockpad: Search, finds an element to click
 };
 

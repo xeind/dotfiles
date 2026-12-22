@@ -22,16 +22,12 @@ BINDINGS=(
   "bottomRight 2"         # d
   "center 1"              # s
   "specified 7"           # x
-  "moveUp 35"             # p
-  "moveDown 44"           # /
-  "moveRight 47"          # .
-  "moveLeft 43"           # ,
   "bottomLeftSixth 6"     # z
   "bottomRightSixth 8"    # c
   "almostMaximize 36"     # return
   "restore 51"            # delete
-  "larger 5"              # g
-  "smaller 9"             # v
+  "larger 47"             # .
+  "smaller 43"            # ,
 )
 
 for binding in "${BINDINGS[@]}"; do
@@ -41,3 +37,6 @@ done
 
 defaults delete "$DOMAIN" topLeftSixth 2>/dev/null || true
 defaults delete "$DOMAIN" topRightSixth 2>/dev/null || true
+for action in moveUp moveDown moveLeft moveRight; do
+  defaults delete "$DOMAIN" "$action" 2>/dev/null || true
+done

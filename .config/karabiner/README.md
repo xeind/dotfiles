@@ -17,22 +17,24 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 
 # Hyper + V (Vim-style)
 
-| Key      | Action                                    | Mapping     |
-| -------- | ----------------------------------------- | ----------- |
-| h        | Move Left                                 | ←           |
-| j        | Move Down                                 | ↓           |
-| k        | Move Up                                   | ↑           |
-| l        | Move Right                                | →           |
-| u        | Page Down                                 | PageDown    |
-| i        | Page Up                                   | PageUp      |
-| q        | Mouse Button 1  | Left Click  |
-| e        | Mouse Button 2  | Right Click |
-| b        | Move Word Left  | Opt+←       |
-| m        | Move Word Right | Opt+→       |
-| n        | Delete Word     | Opt+⌫       |
-| spacebar | Tockpad Click   | Ctrl+Cmd+F1 |
-| s        | Tockpad Scroll  | Ctrl+Cmd+F2 |
-| f        | Tockpad Search  | Ctrl+Cmd+F3 |
+| Key      | Action           | Mapping     |
+| -------- | ---------------- | ----------- |
+| h        | Move Left        | ←           |
+| j        | Move Down        | ↓           |
+| k        | Move Up          | ↑           |
+| l        | Move Right       | →           |
+| u        | Page Down        | PageDown    |
+| i        | Page Up          | PageUp      |
+| w        | Page Up (left)   | PageUp      |
+| s        | Page Down (left) | PageDown    |
+| q        | Mouse Button 1   | Left Click  |
+| e        | Mouse Button 2   | Right Click |
+| b        | Move Word Left   | Opt+←       |
+| m        | Move Word Right  | Opt+→       |
+| n        | Delete Word      | Opt+⌫       |
+| spacebar | Tockpad Click    | Ctrl+Cmd+F1 |
+| x        | Tockpad Scroll   | Ctrl+Cmd+F2 |
+| f        | Tockpad Search   | Ctrl+Cmd+F3 |
 
 # Hyper + B (Browser)
 
@@ -83,19 +85,15 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 | d                   | Bottom-Right Quarter | Snap to bottom-right quarter    |
 | s                   | Center               | Center window on screen         |
 | x                   | Reasonable Size      | Resizes to ideal central bounds |
-| p                   | Move Up              | Move window up                  |
-| / (slash)           | Move Down            | Move window down                |
-| . (period)          | Move Right           | Move window right               |
-| , (comma)           | Move Left            | Move window left                |
 | z                   | Bottom-Left Sixth    | Snap to bottom-left sixth       |
 | c                   | Bottom-Right Sixth   | Snap to bottom-right sixth      |
 | return_or_enter     | Almost Maximize      | Large but not full screen       |
 | delete_or_backspace | Restore              | Undo size/location changes      |
-| g                   | Make Larger          | Increase window size            |
-| v                   | Make Smaller         | Decrease window size            |
+| . (period)          | Make Larger          | Increase window size            |
+| , (comma)           | Make Smaller         | Decrease window size            |
 | ; (semicolon)       | Hide Window          | Send Cmd+H to hide              |
-| r                   | Previous Tab         | Ctrl+Shift+Tab                  |
-| t                   | Next Tab             | Ctrl+Tab                        |
+| r                   | Move Tab Left        | Ctrl+Shift+PageUp (per tap)     |
+| t                   | Move Tab Right       | Ctrl+Shift+PageDown (per tap)   |
 | u                   | Previous Tab         | Ctrl+Shift+Tab                  |
 | i                   | Next Tab             | Ctrl+Tab                        |
 | n                   | Next Window          | Cmd+Tilde (~)                   |

@@ -232,30 +232,6 @@
   },
   {
     "layer": "w",
-    "key": "p",
-    "label": "Move up",
-    "category": "window-arrangement"
-  },
-  {
-    "layer": "w",
-    "key": "slash",
-    "label": "Move down",
-    "category": "window-arrangement"
-  },
-  {
-    "layer": "w",
-    "key": "period",
-    "label": "Move right",
-    "category": "window-arrangement"
-  },
-  {
-    "layer": "w",
-    "key": "comma",
-    "label": "Move left",
-    "category": "window-arrangement"
-  },
-  {
-    "layer": "w",
     "key": "z",
     "label": "Bottom left sixth",
     "category": "window-arrangement"
@@ -280,13 +256,13 @@
   },
   {
     "layer": "w",
-    "key": "g",
+    "key": "period",
     "label": "Larger",
     "category": "window-arrangement"
   },
   {
     "layer": "w",
-    "key": "v",
+    "key": "comma",
     "label": "Smaller",
     "category": "window-arrangement"
   },
@@ -299,14 +275,14 @@
   {
     "layer": "w",
     "key": "r",
-    "label": "Previous Tab",
-    "category": "tab-navigation"
+    "label": "Move Tab Left",
+    "category": "page-navigation"
   },
   {
     "layer": "w",
     "key": "t",
-    "label": "Next Tab",
-    "category": "tab-navigation"
+    "label": "Move Tab Right",
+    "category": "page-navigation"
   },
   {
     "layer": "w",
@@ -544,6 +520,18 @@
   },
   {
     "layer": "v",
+    "key": "w",
+    "label": "Page up",
+    "category": "page-navigation"
+  },
+  {
+    "layer": "v",
+    "key": "s",
+    "label": "Page down",
+    "category": "page-navigation"
+  },
+  {
+    "layer": "v",
     "key": "q",
     "label": "Left click",
     "category": "pointer"
@@ -580,7 +568,7 @@
   },
   {
     "layer": "v",
-    "key": "s",
+    "key": "x",
     "label": "Scroll",
     "category": "page-navigation"
   },
