@@ -1,11 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "fff": {
-      "command": ["fff-mcp"],
-      "enabled": true,
-      "type": "local"
-    },
     "rex-pack": {
       "command": ["/Users/xein/dev/rex-pack/bin/rex-pack", "mcp"],
       "enabled": true,
