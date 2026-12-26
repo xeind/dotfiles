@@ -48,6 +48,13 @@ rex.bind("alt+l", "session.next")
 
 rex.bind(p .. "g", "lazygit")
 rex.bind(p .. "shift+d", "finder")
+-- As in Neovim, with ctrl+b space for its leader: <leader>ff, fg and fo.
+-- <leader>, lists buffers there; here rex-pack lists agents, as on ctrl+b a.
+rex.bind(p .. "space>space", "go_to")
+rex.bind(p .. "space>f>f", "neovim_files")
+rex.bind(p .. "space>f>g", "neovim_grep")
+rex.bind(p .. "space>f>o", "neovim_old_files")
+rex.bind(p .. "space>,", "rex_pack_float")
 rex.bind(p .. "b", "client.sidebar.toggle")
 rex.bind(p .. "shift+;", "client.palette.toggle")
 rex.bind(p .. "shift+r", "client.config.reload")

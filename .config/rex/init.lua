@@ -4,6 +4,8 @@ require("actions.applications")
 require("actions.copy_mode")
 require("actions.tab_navigation")
 require("actions.fingers")
+require("actions.neovim_picker")
+require("actions.go_to")
 require("actions.remote_session")
 require("key_bindings")
 -- rex-undo begin

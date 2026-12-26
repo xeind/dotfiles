@@ -1,0 +1,55 @@
+#!/bin/zsh
+# Pick a file or folder with fzf: first the folders zoxide knows, then all
+# that is under the current folder. Runs in a floating pane (actions/go_to.lua)
+# that closes when this exits.
+# Usage: rex_go_to SESSION BLOCK shell|agent|other
+#   enter   file: open it here in nvim. Folder: a shell goes there; beside any
+#           other program a new tab opens there.
+#   ctrl+t  a new tab in the folder, or in the file's folder.
+#   ctrl+y  type the path into the pane, without sending it.
+session=$1 block=$2 program=$3
+
+list() {
+  zoxide query -l | sed -e "s|^$HOME/|~/|" -e 's|$|/|'
+  fd --hidden --strip-cwd-prefix --exclude={.git,node_modules,dist,build,.next,.nuxt,.vercel,.cache,coverage,venv,.venv,vendor}
+}
+
+# {} is quoted by fzf, so a leading ~ is still text here.
+preview='p={}; case $p in "~/"*) p=$HOME/${p#"~/"};; esac
+  if [ -d "$p" ]; then ls -1Ap "$p"; else bat --color=always --style=numbers --line-range=:200 "$p"; fi'
+
+# alt+j and alt+k move the selection while this title shows; see pane.lua.
+print -n '\e]2;rex picker\a'
+picked=$(list | fzf --scheme=path --layout=reverse --height=100% --prompt='go to > ' \
+  --expect=ctrl-t,ctrl-y --header='enter go  ctrl+t new tab  ctrl+y type path' \
+  --color='fg:#C4B28A,bg+:#444444,hl:#7ebcfd,hl+:#7ebcfd,info:#909398,prompt:#7ebcfd,pointer:#D27E99,marker:#D27E99,spinner:#D27E99,header:#f5a284' \
+  --preview=$preview --preview-window='right,50%,<90(down,40%)') || exit 0
+print -n '\e]2;\a'
+key=${picked%%$'\n'*}
+shown=${picked#*$'\n'}
+target=${shown/#\~\//$HOME/}
+target=${target:a}
+folder=$target
+[[ -d $target ]] || folder=${target:h}
+
+type_into_pane() { # JSON for the terminal's input parts
+  rex block call -s "$session" -b "$block" input "{\"parts\":$1}" >/dev/null || read -k 1 '?Press a key to close.'
+}
+new_tab() { rex window new -s "$session" --cwd "$folder" >/dev/null || read -k 1 '?Press a key to close.' }
+
+if [[ $key == ctrl-y ]]; then
+  text=${(q-)target}
+  [[ $program == agent ]] && text="@$shown"
+  [[ $program == agent && ( $shown == *' '* || $shown == '~'* ) ]] && text="@\"$target\""
+  type_into_pane "$(jq -nc --arg t "$text " '[{paste: $t}]')"
+elif [[ $key == ctrl-t ]]; then
+  new_tab
+elif [[ ! -d $target ]]; then
+  exec nvim -- "$target"
+elif [[ $program == shell && $target != *\'* ]]; then
+  # Clears a half-written line first: the cd would join it. The quotes work
+  # in zsh and in nushell.
+  type_into_pane "$(jq -nc --arg t "cd '$target'" '[{key: "ctrl+u"}, {text: $t}, {key: "enter"}]')"
+else
+  new_tab
+fi

@@ -5,8 +5,12 @@ Rex config is Lua 5.1. `init.lua` only loads the other files with `require`:
 - `pane.lua`: helpers shared by the actions.
 - `actions/applications.lua`: lazygit and the session finder.
 - `actions/copy_mode.lua`: the scrollback in nvim, through `rex_copy_mode`.
-- `actions/tab_navigation.lua`: tab steps across sessions.
+- `actions/tab_navigation.lua`: tab steps across sessions; in an fzf list,
+  the same keys move the selection.
 - `actions/fingers.lua`: loads the rex-fingers plugin from `~/dev/rex-fingers`.
+- `actions/go_to.lua`: one fzf list of files and folders, through `rex_go_to`.
+- `actions/neovim_picker.lua`: fzf-lua files, grep and old files in a floating Neovim;
+  `neovim_picker.lua` is the part that runs inside that Neovim.
 - `actions/remote_session.lua`: split and tab actions that open ssh in
   sessions labelled after a remote host.
 - `key_bindings.lua`: every key binding.

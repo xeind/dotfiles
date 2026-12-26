@@ -4,6 +4,8 @@
 # Sessions match by label; `rex ls` reports no folder.
 # `rex do session.select` needs Remote Control on (Rex Settings > Rex Server).
 set -e
+# alt+j and alt+k move the selection while this title shows; see pane.lua.
+print -n '\e]2;rex picker\a'
 dir=$(zoxide query -l | fzf --layout=reverse --height=100% --delimiter=/ --with-nth=-2,-1 --prompt='session > ') || exit 0
 label=${dir:t}
 id=$(rex ls --json | jq -r --arg l "$label" 'first(.sessions[] | select(.label == $l) | .session_id) // empty')

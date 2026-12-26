@@ -1,6 +1,16 @@
+local pane = require("pane")
+
 -- Step through every tab of every session, in sidebar order, wrapping
 -- at the ends. The last tab of a session leads to the next session.
+-- While an fzf list is in front, the step moves its selection instead.
 local function step_tab(ctx, delta)
+  if not ctx.server and pane.shows_list(ctx) then
+    rex.block.call(pane.terminal, "input", {
+      session_id = ctx.session_id, block_id = ctx.block_id,
+      parts = { { key = delta > 0 and "down" or "up" } },
+    })
+    return
+  end
   -- In a tab of a Rex host, the calls below reach the host and list its
   -- sessions, and the app cannot go to one of those by ID: "Go to Session
   -- could not be completed". The app's own tab actions work there.
