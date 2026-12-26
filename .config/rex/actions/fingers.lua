@@ -24,4 +24,6 @@ fingers.setup{
   ctrl_action = ":reveal:",
   -- Show the pick in reverse video for 150 ms.
   flash = true,
+  -- Copy, then show the pick in a toast.
+  main_action = [[text=$(cat); TOAST_TITLE=Copied TOAST_TEXT="$text" TOAST_KIND=success TOAST_DURATION=2 rex do -b "$REX_BLOCK" "$HOME/.local/share/rex-motion/blocks/toast/toast.lua" >/dev/null 2>&1 &]],
 }
