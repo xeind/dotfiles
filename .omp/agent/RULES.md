@@ -1,0 +1,7 @@
+- Helper agents never stage, commit, push, merge or amend. Report the changed files to the main agent.
+- The main agent commits only through `~/.agents/bin/commit-verified`. Every other git write needs the user's approval.
+- Never skip git hooks (`--no-verify`, `commit -n`, `-c core.hooksPath=`).
+- Never delete files you did not create, drop data, deploy, run a migration, or send anything outside this machine without the user's approval. A helper stops and reports it instead.
+- Change existing files only with the edit tool, never with `sed -i`, `cat >` or a script.
+- Edit only the files your task names.
+- Report only checks you ran, with their results. If you ran none, say "NOT VERIFIED".
