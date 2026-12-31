@@ -1,0 +1,143 @@
+namespace karabiner
+
+// The list of shortcuts that the hyperdash dashboard reads.
+
+@derive(Copy, Eq, Show, std.Json)
+@std.Json(rename_all: "kebab-case")
+pub enum Category {
+    Pointer,
+    TextNavigation,
+    PageNavigation,
+    TabNavigation,
+    WindowSwitching,
+    WindowArrangement,
+    AppLaunch,
+    SiteOpen,
+    Capture,
+    System,
+    File,
+    Launcher,
+}
+
+@derive(std.Json)
+pub struct Binding {
+    pub layer: KeyCode
+    pub key: KeyCode
+    pub label: str
+    pub category: Category
+    @std.Json(omit_empty) pub app: Option<str> = .None
+    @std.Json(omit_empty) pub site: Option<str> = .None
+}
+
+pub fn list_bindings(layers: Vec<Layer>) -> Vec<Binding> fails { BuildError } {
+    let bindings: Vec<Binding> = []
+    for layer in layers {
+        for (key, command) in layer.commands { bindings.push(binding_of(layer.key, key, command)?) }
+    }
+    bindings
+}
+
+fn binding_of(layer: KeyCode, key: KeyCode, command: Command) -> Binding fails { BuildError } {
+    let binding = Binding { layer, key, label: label_of(command), category: category_of(layer, key, command.action)? }
+    if command.name.is_none() {
+        match command.action {
+            .App(name) => binding.app = .Some(name.clone())
+            .Open(url) => binding.site = .Some(host_of(url))
+            _ => {}
+        }
+    }
+    binding
+}
+
+/// Exceptions first, then what the action does, then the layer's own meaning.
+fn category_of(layer: KeyCode, key: KeyCode, action: Action) -> Category fails { BuildError } {
+    match (layer, key) {
+        (.W, .Spacebar) | (.W, .N) | (.W, .Semicolon) => return .WindowSwitching
+        (.V, .Spacebar) | (.V, .F) => return .Pointer
+        (.V, .X) => return .PageNavigation
+        (.S, .P) => return .System
+        _ => {}
+    }
+    let category: Option<Category> = match action {
+        .App(_) => .Some(.AppLaunch)
+        .Open(_) => .Some(.SiteOpen)
+        .Click(_) => .Some(.Pointer)
+        .Rectangle(_) => .Some(.WindowArrangement)
+        .Press { key: pressed, modifiers } => category_of_press(pressed, modifiers)
+        .Shell(_) | .Tinycast(_) => .None
+    }
+    if category is .Some(found) { return found }
+    match layer {
+        .C => .Capture
+        .F => .File
+        .R => .Launcher
+        .S => .System
+        _ => fail BuildError { message: "layer ${layer.name()}, key ${key.name()} has no category; add it to category_of in bindings.blood" }
+    }
+}
+
+fn category_of_press(key: KeyCode, modifiers: Vec<Modifier>) -> Option<Category> {
+    let option = modifiers.len() == 1 && modifiers.contains(.LeftOption)
+    let control = modifiers.contains(.LeftControl) || modifiers.contains(.RightControl)
+    let command = modifiers.contains(.LeftCommand) || modifiers.contains(.RightCommand)
+    match key {
+        .PageUp | .PageDown => .Some(.PageNavigation)
+        .LeftArrow | .RightArrow | .UpArrow | .DownArrow if option || modifiers.is_empty() => .Some(.TextNavigation)
+        .DeleteOrBackspace if option => .Some(.TextNavigation)
+        .Tab if control => .Some(.TabNavigation)
+        .OpenBracket | .CloseBracket if command => .Some(.PageNavigation)
+        _ => .None
+    }
+}
+
+fn label_of(command: Command) -> str {
+    if command.name is .Some(name) { return humanize(without_group(name)) }
+    match command.action {
+        .App(name) => name.clone()
+        .Open(url) => host_of(url)
+        .Rectangle(action) | .Tinycast(action) => humanize(action)
+        .Press { key, modifiers } => {
+            let label = ""
+            for modifier in modifiers { label.push(symbol_of(modifier)) }
+            label.push(humanize(key.name()))
+            label
+        }
+        .Click(.Button1) => "Left click"
+        .Click(.Button2) => "Right click"
+        .Shell(_) => "Shell command"
+    }
+}
+
+fn symbol_of(modifier: Modifier) -> str {
+    match modifier {
+        .LeftControl | .RightControl => "⌃"
+        .LeftOption | .RightOption => "⌥"
+        .LeftShift | .RightShift => "⇧"
+        .LeftCommand | .RightCommand => "⌘"
+        _ => ""
+    }
+}
+
+/// `https://github.com/x` becomes `github.com`.
+fn host_of(url: str) -> str {
+    let start = (url.find("://") ?? 0) + 3
+    let end = url.find_from("/", start) ?? url.len()
+    url[start..end].clone()
+}
+
+/// `Window: Hide` becomes `Hide`.
+fn without_group(name: str) -> str {
+    let colon = name.find(": ") catch { NotFound {} => return name.clone() }
+    name[colon + 2..name.len()].clone()
+}
+
+/// `almost-maximize` becomes `Almost maximize`.
+fn humanize(text: str) -> str {
+    let words = text.replace("_", " ").replace("-", " ")
+    if words.is_empty() { return words }
+    let end: u64 = 1
+    while !words.is_char_boundary(end) { end += 1 }
+    let label = std.text.upper(words[0..end])
+    label.push(words[end..words.len()])
+    label
+}

@@ -1,0 +1,26 @@
+namespace karabiner
+
+test "a key bound twice in a layer is refused" {
+    provide { std.sys.MemFs } {
+        let refused = try { generate_rules([layer(.B, [(.X, press(.Tab)), (.X, press(.Escape))])], "")?; false } catch {
+            BuildError { message } => message == "layer b binds x twice"
+            _ => ?
+        }
+        assert refused
+    }
+}
+
+test "an application that is not installed is refused" {
+    provide { std.sys.MemFs } {
+        let refused = try { generate_rules([layer(.O, [(.A, app("Absent"))])], "")?; false } catch {
+            BuildError { message } => message == "Absent.app is not installed"
+            _ => ?
+        }
+        assert refused
+    }
+}
+
+test "a command without a category is refused" {
+    let result = try list_bindings([layer(.V, [(.Z, press(.Escape))])])
+    assert result.is_err()
+}

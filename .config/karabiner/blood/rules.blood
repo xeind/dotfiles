@@ -1,0 +1,146 @@
+namespace karabiner
+
+// Edit shortcuts here. Hold Caps Lock (Hyper) and the layer's key, then press the command's key.
+
+const SCRIPTS: str = "~/.config/karabiner/scripts"
+
+pub fn hyper_layers() -> Vec<Layer> {
+    [
+        // b = "B"rowse
+        layer(.B, [
+            (.X, open("https://x.com")),
+            (.Y, open("https://youtube.com")),
+            (.F, open("https://facebook.com")),
+            (.G, open("https://github.com")),
+            (.R, open("https://reddit.com")),
+            (.C, open("https://chatgpt.com")),
+            (.M, open("https://mail.google.com/mail/u/0/#inbox")),
+            (.P, open("https://photos.google.com/u/3/")),
+            (.L, open("https://linkedin.com")),
+        ]),
+
+        // o = "Open" applications
+        layer(.O, [
+            (.W, app("Bitwarden")),
+            (.B, app("Firefox")),
+            (.Z, app("Zen Browser")),
+            (.D, app("Discord")),
+            (.T, app("Tern")),
+            (.R, app("Rex")),
+            (.M, app("Obsidian")),
+            (.F, app("Finder")),
+            (.N, app("Things3")),
+            (.P, app("Skim")),
+            (.H, app("Helium")),
+            (.C, app("Zed")),
+        ]),
+
+        // w = "Window" via Rectangle.app
+        layer(.W, [
+            (.Spacebar, press(.MissionControl).named("Mission Control")),
+            (.Y, rectangle("previous-display")),
+            (.O, rectangle("next-display")),
+            (.K, rectangle("top-half")),
+            (.J, rectangle("bottom-half")),
+            (.H, rectangle("left-half")),
+            (.L, rectangle("right-half")),
+            (.F, rectangle("maximize")),
+            (.E, rectangle("top-right")),
+            (.Q, rectangle("top-left")),
+            (.A, rectangle("bottom-left")),
+            (.D, rectangle("bottom-right")),
+            (.S, rectangle("center")),
+            (.X, rectangle("specified")),
+            (.Z, rectangle("bottom-left-sixth")),
+            (.C, rectangle("bottom-right-sixth")),
+            (.ReturnOrEnter, rectangle("almost-maximize")),
+            (.DeleteOrBackspace, rectangle("restore")),
+            (.Period, rectangle("larger")),
+            (.Comma, rectangle("smaller")),
+            (.Semicolon, chord([.RightCommand], .H).named("Window: Hide")),
+            // Each tap while W is held moves the current tab one place (Firefox shortcut)
+            (.R, chord([.RightControl, .RightShift], .PageUp).named("Window: Move Tab Left")),
+            (.T, chord([.RightControl, .RightShift], .PageDown).named("Window: Move Tab Right")),
+            (.U, chord([.RightControl, .RightShift], .Tab).named("Window: Previous Tab")),
+            (.I, chord([.RightControl], .Tab).named("Window: Next Tab")),
+            (.N, chord([.RightCommand], .GraveAccentAndTilde).named("Window: Next Window")),
+            (.B, chord([.RightCommand], .OpenBracket).named("Window: Back")),
+            (.M, chord([.RightCommand], .CloseBracket).named("Window: Forward")),
+        ]),
+
+        // c = Clipboard and screenshots
+        layer(.C, [
+            (.A, global(.F12, "Screenshot all-purpose")),
+            (.W, global(.F11, "Screenshot area")),
+            (.E, global(.F10, "Screenshot window")),
+            (.Q, global(.F9, "Screenshot screen")),
+            (.D, global(.F8, "Scrollshot")),
+            (.S, global(.F7, "OCR Text")),
+            (.K, global(.F6, "Open Clipboard")),
+            (.Z, global(.F5, "Close all Overlays")),
+            (.DeleteOrBackspace, global(.F4, "Open Clipboard History")),
+        ]),
+
+        // f = "Finder"
+        layer(.F, [
+            (.P, tinycast("Copy Path")),
+            (.O, tinycast("Open in Finder")),
+            (.R, tinycast("Reveal Copied Path")),
+        ]),
+
+        // s = "System"
+        layer(.S, [
+            (.U, press(.VolumeIncrement)),
+            (.J, press(.VolumeDecrement)),
+            (.I, press(.DisplayBrightnessIncrement)),
+            (.K, press(.DisplayBrightnessDecrement)),
+            (.L, chord([.RightControl, .RightCommand], .Q).named("Lock Screen")),
+            (.N, shell("$SCRIPTS/open_notification_center.sh").named("Open Notification Center")),
+            (.M, shell("$SCRIPTS/run_applescript.sh -f $SCRIPTS/dismiss_notifications.applescript").named("Dismiss Notifications")),
+            (.P, app("System Settings").named("System Settings")),
+            // F19 is bound to "Turn Do Not Disturb On/Off" in System Settings
+            (.D, press(.F19).named("Toggle Do Not Disturb")),
+            (.C, tinycast("Open Camera")),
+            // Audio Hijack's "Clean Mic" session; the script starts or stops it while the app stays open
+            (.V, shell("$SCRIPTS/toggle_clean_mic.sh").named("Toggle Audio Hijack (Clean Mic)")),
+            (.A, tinycast("Toggle Awake")),
+            (.H, tinycast("Hold Screen On")),
+            (.X, tinycast("Screen Off")),
+            (.R, shell("$SCRIPTS/run_applescript.sh 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to not autohide menu bar'").named("Recording Mode (toggle menu bar)")),
+            // hyperdash: shortcut usage dashboard (hammerspoon/hyperdash.lua)
+            (.Q, shell("/opt/homebrew/bin/hs -c 'hyperdash.toggle()'").named("hyperdash")),
+        ]),
+
+        // v = "moVe", not "m", so the left hand holds it and hjkl work as in vim
+        layer(.V, [
+            (.H, press(.LeftArrow)),
+            (.J, press(.DownArrow)),
+            (.K, press(.UpArrow)),
+            (.L, press(.RightArrow)),
+            (.U, press(.PageDown)),
+            (.I, press(.PageUp)),
+            // Left-hand paging (right hand stays on trackpad or trackball)
+            (.W, press(.PageUp)),
+            (.S, press(.PageDown)),
+            (.Q, click(.Button1)),
+            (.E, click(.Button2)),
+            (.B, chord([.LeftOption], .LeftArrow).named("Move Word Left")),
+            (.M, chord([.LeftOption], .RightArrow).named("Move Word Right")),
+            (.N, chord([.LeftOption], .DeleteOrBackspace).named("Delete Word")),
+            // Tockpad (mouseless control): keep in step with [hotkeys] in ~/.config/tockpad/config.toml
+            (.Spacebar, global(.F1, "Tockpad: Click")),
+            (.X, global(.F2, "Tockpad: Scroll")),
+            (.F, global(.F3, "Tockpad: Search")),
+        ]),
+
+        // r = launcher (Tinycast)
+        layer(.R, [
+            (.E, tinycast("Search Emoji")),
+        ]),
+    ]
+}
+
+/// A shortcut that the screenshot tool and Tockpad listen for.
+fn global(key: KeyCode, name: str) -> Command {
+    chord([.LeftControl, .LeftCommand], key).named(name)
+}

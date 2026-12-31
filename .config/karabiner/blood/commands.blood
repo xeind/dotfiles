@@ -1,0 +1,48 @@
+namespace karabiner
+
+pub enum Action {
+    Press { key: KeyCode, modifiers: Vec<Modifier> },
+    Click(PointingButton),
+    Open(str),
+    App(str),
+    Shell(str),
+    /// Sends the bound key with Rectangle's modifiers. Keep it in step with
+    /// `scripts/configure_rectangle_shortcuts.sh`.
+    Rectangle(str),
+    /// Sends the bound key with the modifiers set in Tinycast's Settings -> Shortcuts.
+    Tinycast(str),
+}
+
+/// What a key does inside a layer. A name replaces the description its action gives.
+pub struct Command { pub action: Action, pub name: Option<str> = .None }
+
+/// Commands that work while Hyper and `key` are held.
+pub struct Layer { pub key: KeyCode, pub commands: Vec<(KeyCode, Command)> }
+
+pub fn layer(key: KeyCode, move commands: Vec<(KeyCode, Command)>) -> Layer {
+    Layer { key, commands: move commands }
+}
+
+pub fn Command.named(move command: Command, name: str) -> Command {
+    Command { name: .Some(name.clone()), ..command }
+}
+
+pub fn press(key: KeyCode) -> Command { chord([], key) }
+
+pub fn chord(move modifiers: Vec<Modifier>, key: KeyCode) -> Command {
+    Command { action: .Press { key, modifiers: move modifiers } }
+}
+
+pub fn click(button: PointingButton) -> Command { Command { action: .Click(button) } }
+
+/// Opens an `https://` address in the default browser.
+pub fn open(url: str) -> Command { Command { action: .Open(url.clone()) } }
+
+/// Opens or focuses an application. A missing one fails the build.
+pub fn app(name: str) -> Command { Command { action: .App(name.clone()) } }
+
+pub fn shell(command: str) -> Command { Command { action: .Shell(command.clone()) } }
+
+pub fn rectangle(action: str) -> Command { Command { action: .Rectangle(action.clone()) } }
+
+pub fn tinycast(action: str) -> Command { Command { action: .Tinycast(action.clone()) } }

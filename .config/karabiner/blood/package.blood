@@ -1,0 +1,5 @@
+Package {
+    name: "karabiner"
+    version: "0.1.0"
+    entry: "karabiner.main"
+}

@@ -1,0 +1,105 @@
+namespace karabiner
+
+// The parts of Karabiner's configuration format that these rules use.
+// https://karabiner-elements.pqrs.org/docs/json/
+
+@derive(std.Json)
+pub struct Variable { pub name: str, pub value: u64 }
+
+@derive(std.Json)
+pub struct ApplicationPath { pub file_path: str }
+
+@derive(std.Json)
+pub struct SoftwareFunction { pub open_application: ApplicationPath }
+
+@derive(Copy, std.Json)
+pub struct UsagePayload { pub layer: KeyCode, pub key: KeyCode }
+
+@derive(std.Json)
+pub struct UserCommand { pub endpoint: str, pub payload: UsagePayload }
+
+/// One event to send. Set exactly one kind.
+@derive(std.Json)
+pub struct To {
+    @std.Json(omit_empty) pub key_code: Option<KeyCode> = .None
+    @std.Json(omit_empty) pub modifiers: Vec<Modifier> = []
+    @std.Json(omit_empty) pub pointing_button: Option<PointingButton> = .None
+    @std.Json(omit_empty) pub shell_command: Option<str> = .None
+    @std.Json(omit_empty) pub set_variable: Option<Variable> = .None
+    @std.Json(omit_empty) pub software_function: Option<SoftwareFunction> = .None
+    @std.Json(omit_empty) pub send_user_command: Option<UserCommand> = .None
+}
+
+pub fn To.set(variable: str, value: u64) -> To {
+    To { set_variable: .Some(Variable { name: variable.clone(), value }) }
+}
+
+pub fn To.open_application(move path: str) -> To {
+    To { software_function: .Some(SoftwareFunction { open_application: ApplicationPath { file_path: move path } }) }
+}
+
+pub fn To.log_usage(socket: str, layer: KeyCode, key: KeyCode) -> To {
+    To { send_user_command: .Some(UserCommand { endpoint: socket.clone(), payload: UsagePayload { layer, key } }) }
+}
+
+@derive(std.Json)
+pub struct FromModifiers { pub optional: Vec<Modifier> }
+
+@derive(std.Json)
+pub struct From { pub key_code: KeyCode, pub modifiers: FromModifiers }
+
+/// Matches `key` whatever modifiers are held.
+pub fn From.any_modifiers(key: KeyCode) -> From {
+    From { key_code: key, modifiers: FromModifiers { optional: [.Any] } }
+}
+
+@derive(std.Json)
+pub struct Condition {
+    @std.Json(rename: "type") pub kind: str = "variable_if"
+    pub name: str
+    pub value: u64
+}
+
+@derive(std.Json)
+pub struct Manipulator {
+    @std.Json(omit_empty) pub description: Option<str> = .None
+    @std.Json(rename: "type") pub kind: str = "basic"
+    pub r#from: From
+    pub to: Vec<To>
+    @std.Json(omit_empty) pub to_after_key_up: Vec<To> = []
+    @std.Json(omit_empty) pub to_if_alone: Vec<To> = []
+    @std.Json(omit_empty) pub conditions: Vec<Condition> = []
+}
+
+@derive(std.Json)
+pub struct Rule { pub description: str, pub manipulators: Vec<Manipulator> }
+
+@derive(Copy, std.Json)
+pub struct Global { pub show_in_menu_bar: bool }
+
+@derive(std.Json)
+pub struct ComplexModifications { pub rules: Vec<Rule> }
+
+@derive(std.Json)
+pub struct VirtualKeyboard { pub keyboard_type_v2: str }
+
+@derive(std.Json)
+pub struct Profile {
+    pub name: str
+    pub complex_modifications: ComplexModifications
+    pub virtual_hid_keyboard: VirtualKeyboard
+}
+
+@derive(std.Json)
+pub struct Config { pub global: Global, pub profiles: Vec<Profile> }
+
+pub fn Config.of_rules(move rules: Vec<Rule>) -> Config {
+    Config {
+        global: Global { show_in_menu_bar: false },
+        profiles: [Profile {
+            name: "xein",
+            complex_modifications: ComplexModifications { rules: move rules },
+            virtual_hid_keyboard: VirtualKeyboard { keyboard_type_v2: "ansi" },
+        }],
+    }
+}

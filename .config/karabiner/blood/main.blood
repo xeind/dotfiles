@@ -1,0 +1,32 @@
+namespace karabiner
+
+/// Writes `karabiner.json` and `hyperdash/bindings.json` under the directory in the first argument.
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } fails { NotFound, std.sys.IoError } {
+    let arguments = std.os.args()
+    if arguments.is_empty() {
+        std.sys.Stdio.eprintln("usage: blood run -- <output directory>")
+        return 2
+    }
+    try { build(arguments[0])?; 0 } catch {
+        BuildError { message } => { std.sys.Stdio.eprintln(message); 1 }
+        _ => ?
+    }
+}
+
+fn build(output: str) needs { std.sys.Fs, std.sys.Env } fails { BuildError, NotFound, std.sys.IoError } {
+    // usage.log and usage.sock live here.
+    let state = "${std.os.env("HOME")?}/.local/state/karabiner"
+    let layers = hyper_layers()
+    let config = Config.of_rules(generate_rules(layers, "$state/usage.sock")?)
+    let bindings = list_bindings(layers)?
+
+    std.sys.Fs.make_dir_all(state)?
+    write_json("$output/hyperdash/bindings.json", bindings)?
+    write_json("$output/karabiner.json", config)?
+}
+
+fn write_json<T: std.Json>(path: str, value: T) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let text = std.bytes.Bytes.new()
+    std.json.encode_pretty_into(value, std.json.PrettyOptions {}, mut text)
+    std.sys.Fs.write(path, std.bytes.Bytes.into_vec(move text))?
+}

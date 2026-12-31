@@ -1,0 +1,92 @@
+namespace karabiner
+
+// Turns layers into Karabiner rules.
+
+/// A mistake in the rules, worded for the person who edits them.
+@derive(Eq, Show)
+pub struct BuildError { pub message: str }
+
+/// `socket` is where hyperdash-usage-receiver listens for one datagram per press.
+pub fn generate_rules(layers: Vec<Layer>, socket: str) -> Vec<Rule> needs { std.sys.Fs } fails { BuildError, std.sys.IoError } {
+    let rules: Vec<Rule> = [hyper_rule()]
+    for layer in layers { rules.push(layer_rule(layer, layers, socket)?) }
+    rules
+}
+
+/// Caps Lock is Hyper while held and Escape when tapped.
+fn hyper_rule() -> Rule {
+    Rule {
+        description: "Hyper Key (⌃⌥⇧⌘)",
+        manipulators: [Manipulator {
+            description: .Some("Caps Lock -> Hyper Key"),
+            r#from: From.any_modifiers(.CapsLock),
+            to: [To.set("hyper", 1)],
+            to_after_key_up: [To.set("hyper", 0)],
+            to_if_alone: [To { key_code: .Some(.Escape) }],
+        }],
+    }
+}
+
+fn layer_rule(layer: Layer, layers: Vec<Layer>, socket: str) -> Rule needs { std.sys.Fs } fails { BuildError, std.sys.IoError } {
+    let manipulators: Vec<Manipulator> = [layer_switch(layer, layers)]
+    let bound: Set<KeyCode> = Set.new()
+    for (key, command) in layer.commands {
+        if !bound.insert(key) { fail BuildError { message: "layer ${layer.key.name()} binds ${key.name()} twice" } }
+        manipulators.push(Manipulator {
+            description: command.description(),
+            r#from: From.any_modifiers(key),
+            // Usage goes first: Karabiner repeats only the last event while a key is held.
+            to: [To.log_usage(socket, layer.key, key), command.action.event(key)?],
+            conditions: [Condition { name: layer.variable(), value: 1 }],
+        })
+    }
+    Rule { description: "Hyper Key sublayer \"${layer.key.name()}\"", manipulators: move manipulators }
+}
+
+/// Holds the layer active while its key is down. It needs every other layer to be
+/// inactive, so Hyper+O+M opens an app even if M is also a layer.
+fn layer_switch(layer: Layer, layers: Vec<Layer>) -> Manipulator {
+    let conditions = [Condition { name: other.variable(), value: 0 } for other in layers if other.key != layer.key]
+    conditions.push(Condition { name: "hyper", value: 1 })
+    Manipulator {
+        description: .Some("Toggle Hyper sublayer ${layer.key.name()}"),
+        r#from: From.any_modifiers(layer.key),
+        to: [To.set(layer.variable(), 1)],
+        to_after_key_up: [To.set(layer.variable(), 0)],
+        conditions: move conditions,
+    }
+}
+
+fn Layer.variable(layer: Layer) -> str { "hyper_sublayer_${layer.key.name()}" }
+
+fn Command.description(command: Command) -> Option<str> {
+    if command.name.is_some() { return command.name.clone() }
+    match command.action {
+        .Open(url) => .Some("Open $url")
+        .App(name) => .Some("Open -a '$name.app'")
+        .Rectangle(action) => .Some("Window: $action")
+        .Tinycast(action) => .Some("Tinycast: $action")
+        .Press { .. } | .Click(_) | .Shell(_) => .None
+    }
+}
+
+/// The event this action sends when `bound` is pressed.
+fn Action.event(action: Action, bound: KeyCode) -> To needs { std.sys.Fs } fails { BuildError, std.sys.IoError } {
+    match action {
+        .Press { key, modifiers } => To { key_code: .Some(key), modifiers: modifiers.clone() }
+        .Click(button) => To { pointing_button: .Some(button) }
+        .Open(url) => To { shell_command: .Some("open $url") }
+        .App(name) => To.open_application(application_path(name)?)
+        .Shell(command) => To { shell_command: .Some(command.clone()) }
+        .Rectangle(_) => To { key_code: .Some(bound), modifiers: [.LeftControl, .LeftOption, .LeftCommand] }
+        .Tinycast(_) => To { key_code: .Some(bound), modifiers: [.LeftControl, .LeftOption, .LeftShift] }
+    }
+}
+
+fn application_path(name: str) -> str needs { std.sys.Fs } fails { BuildError, std.sys.IoError } {
+    for directory in ["/Applications", "/System/Applications", "/System/Library/CoreServices"] {
+        let path = "$directory/$name.app"
+        if std.sys.Fs.exists(path)? { return path }
+    }
+    fail BuildError { message: "$name.app is not installed" }
+}
