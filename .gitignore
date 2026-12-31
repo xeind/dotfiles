@@ -33,3 +33,12 @@ __pycache__/
 !.config/linearmouse/linearmouse.json
 .config/openlogi/*
 !.config/openlogi/config.toml
+.omp/*
+!.omp/agent/
+.omp/agent/*
+!.omp/agent/config.yml
+!.omp/agent/keybindings.yml
+!.omp/agent/mcp.json
+!.omp/agent/RULES.md
+!.omp/agent/extensions/
+!.omp/agent/themes/
