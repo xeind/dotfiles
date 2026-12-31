@@ -130,5 +130,10 @@ tell application "System Events" to tell process "NotificationCenter"
 	end repeat
 end tell
 
-delay 0.3
-if panelOpen() then toggleClock()
+-- Close with Escape, not the clock: the clock toggles, and a panel the user
+-- just closed reports itself open for about a second while it slides out, so
+-- a toggle then reopens it. Escape only closes. The panel holds the key focus
+-- while it is up, so Escape goes to it, not to the app behind.
+tell application "System Events"
+	if (count of windows of process "NotificationCenter") > 0 and my panelOpen() then key code 53
+end tell

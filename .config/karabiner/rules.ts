@@ -76,7 +76,7 @@ const rules: KarabinerRules[] = [
       b: app("Firefox"),
       z: app("Zen Browser"),
       d: app("Discord"),
-      t: app("Ghostty"),
+      t: app("Tern"),
       r: app("Rex"),
       m: app("Obsidian"),
       f: app("Finder"),

@@ -93,9 +93,9 @@
   {
     "layer": "o",
     "key": "t",
-    "label": "Ghostty",
+    "label": "Tern",
     "category": "app-launch",
-    "app": "Ghostty"
+    "app": "Tern"
   },
   {
     "layer": "o",

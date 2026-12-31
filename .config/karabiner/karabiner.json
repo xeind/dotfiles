@@ -652,12 +652,12 @@
                   {
                     "software_function": {
                       "open_application": {
-                        "file_path": "/Applications/Ghostty.app"
+                        "file_path": "/Applications/Tern.app"
                       }
                     }
                   }
                 ],
-                "description": "Open -a 'Ghostty.app'",
+                "description": "Open -a 'Tern.app'",
                 "type": "basic",
                 "from": {
                   "key_code": "t",

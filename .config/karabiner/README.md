@@ -58,7 +58,7 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 | b   | Firefox     | Launch Firefox browser |
 | z   | Zen Browser | Launch Zen             |
 | d   | Discord     | Launch Discord client  |
-| t   | Ghostty     | Open terminal emulator |
+| t   | Tern        | Open terminal emulator |
 | r   | Rex         | Launch Rex             |
 | m   | Obsidian    | Launch knowledge base  |
 | f   | Finder      | Open file manager      |

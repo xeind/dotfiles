@@ -42,7 +42,7 @@ fi
 # class label | layer | key | what to press | side effect
 CLASSES=(
   "key action|v|j|Hyper + V + J|moves the cursor down"
-  "app launch|o|t|Hyper + O + T|opens or focuses Ghostty"
+  "app launch|o|t|Hyper + O + T|opens or focuses Tern"
   "window action|w|h|Hyper + W + H|snaps the focused window to the left half"
   "dashboard|s|q|Hyper + S + Q|opens or closes the dashboard (use an even N to leave it closed)"
 )
