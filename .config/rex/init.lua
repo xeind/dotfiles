@@ -34,18 +34,18 @@ end
 -- rex-tracks reports agy's resume command; Rex ships no rule to trust it.
 rex.set("resume.trust.agy", { command = { "agy", "--conversation", rex.match.uuid } })
 
--- rex-pack begin
+-- rex-otto begin
 do
   local ok, err = pcall(function()
     local home = os.getenv("HOME")
-    dofile(home .. "/dev/rex-pack/lua/rex-pack/init.lua").setup{
-      binary = home .. "/dev/rex-pack/bin/rex-pack",
+    dofile(home .. "/dev/rex-otto/lua/rex-otto/init.lua").setup{
+      binary = home .. "/dev/rex-otto/bin/rex-otto",
       ratio = 0.5,
     }
   end)
-  if not ok then rex.log("warn", "rex-pack: not loaded: " .. tostring(err)) end
+  if not ok then rex.log("warn", "rex-otto: not loaded: " .. tostring(err)) end
 end
 -- The dashboard's launcher reports itself; this rule lets Rex start it
 -- again after a restart. It allows that one path with no arguments.
-rex.set("resume.trust.rex-pack", { command = { (os.getenv("HOME") or "") .. "/dev/rex-pack/bin/rex-pack" } })
--- rex-pack end
+rex.set("resume.trust.rex-otto", { command = { (os.getenv("HOME") or "") .. "/dev/rex-otto/bin/rex-otto" } })
+-- rex-otto end
