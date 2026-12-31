@@ -5,13 +5,11 @@
       "command": ["/Users/xein/dev/rex-pack/bin/rex-pack", "mcp"],
       "enabled": true,
       "type": "local"
-    },
-    "github": {
-      "headers": {
-        "Authorization": "Bearer {env:GITHUB_TOKEN}"
-      },
-      "type": "remote",
-      "url": "https://api.githubcopilot.com/mcp/"
+    }
+  },
+  "provider": {
+    "google": {
+      "whitelist": ["gemini-3.1-pro-preview", "gemini-2.5-pro"]
     }
   },
   "tools": {
