@@ -35,7 +35,14 @@ folder=$target
 type_into_pane() { # JSON for the terminal's input parts
   rex block call -s "$session" -b "$block" input "{\"parts\":$1}" >/dev/null || read -k 1 '?Press a key to close.'
 }
-new_tab() { rex window new -s "$session" --cwd "$folder" >/dev/null || read -k 1 '?Press a key to close.' }
+new_tab() {
+  local window
+  window=$(rex window new -s "$session" --cwd "$folder" --json | jq -er '.window_id') || { read -k 1 '?Press a key to close.'; return }
+  # The app goes on showing its old tab until it is asked, and drops the
+  # request when it has not heard of the new tab yet.
+  sleep 0.2
+  rex do session.select session_id="$session" window_id="$window" >/dev/null 2>&1
+}
 
 if [[ $key == ctrl-y ]]; then
   text=${(q-)target}

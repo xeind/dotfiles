@@ -3,7 +3,7 @@
 Rex config is Lua 5.1. `init.lua` only loads the other files with `require`:
 
 - `pane.lua`: helpers shared by the actions.
-- `actions/applications.lua`: lazygit and the session finder.
+- `actions/applications.lua`: lazygit, Hunk (diff viewer) and the session finder.
 - `actions/copy_mode.lua`: the scrollback in nvim, through `rex_copy_mode`.
 - `actions/tab_navigation.lua`: tab steps across sessions; in an fzf list,
   the same keys move the selection.

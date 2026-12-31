@@ -7,6 +7,7 @@ require("actions.fingers")
 require("actions.neovim_picker")
 require("actions.go_to")
 require("actions.remote_session")
+require("actions.session_handoff")
 require("key_bindings")
 -- rex-undo begin
 do
@@ -49,3 +50,33 @@ end
 -- again after a restart. It allows that one path with no arguments.
 rex.set("resume.trust.rex-otto", { command = { (os.getenv("HOME") or "") .. "/dev/rex-otto/bin/rex-otto" } })
 -- rex-otto end
+-- rex-motion: begin (scripts/install)
+-- To remove it, run scripts/install/uninstall.sh in the folder named here.
+if rex.plugin then -- needs Rex server 1.1
+  local root = "/Users/xein/.local/share/rex-motion"
+  local theme = "/Users/xein/.config/rex/themes/nightingale"
+  local path = package.path
+  package.path = root .. "/blocks/?/init.lua;" .. root .. "/blocks/?.lua;"
+    .. root .. "/scripts/install/?/init.lua;" .. path
+  rex.plugin { name = "toast", module = "toast", settings = { theme = theme } }
+  rex.plugin { name = "inbox", module = "inbox", settings = { theme = theme } }
+  rex.plugin { name = "bridge", module = "bridge",
+    settings = { script = root .. "/blocks/toast/bridge.lua" } }
+  package.path = path
+end
+-- rex-motion: end (scripts/install)
+-- rex-ui catalogue: begin
+-- A frozen copy of rex-ui. To remove it, delete this section and the folder named here.
+if rex.plugin then -- needs Rex server 1.1
+  local root = "/Users/xein/.local/share/rex-ui"
+  local theme = "/Users/xein/.config/rex/themes/nightingale"
+  local path = package.path
+  package.path = root .. "/?/init.lua;" .. root .. "/?.lua;" .. path
+  rex.plugin { name = "catalogue", module = "catalogue", settings = { theme = theme } }
+  package.path = path
+end
+-- rex-ui catalogue: end
+
+-- Rex's own undo returns the closed pane with its program still running.
+-- It stands last because rex-undo above binds the same key; see ctrl+b u.
+rex.bind("cmd+shift+t", "session.undo_close")

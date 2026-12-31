@@ -5,8 +5,7 @@
 local home = os.getenv("HOME")
 local fingers = dofile(home .. "/dev/rex-fingers/lua/rex-fingers/init.lua")
 fingers.setup{
-  binary = home .. "/dev/rex-fingers/bin/rex-fingers",
-  -- Testing: plain chords beside the ctrl+b ones in key_bindings.lua.
+  binary = home .. "/dev/rex-fingers/bin/rex-fingers",  -- Testing: plain chords beside the ctrl+b ones in key_bindings.lua.
   key = "alt+f",
   -- Hints in every pane of the window at once.
   window_key = "alt+shift+f",
@@ -17,10 +16,11 @@ fingers.setup{
   -- "pane" draws in the pane itself, with no key mode and no key list.
   -- "float" opens a floating pane over it, two rows shorter.
   overlay = "pane",
+  -- Draw in the pane also while its agent is working, not in a float.
+  busy_overlay = "pane",
   -- Hint the rows a scrolled pane shows, not its live screen. Each
   -- trigger flashes copy mode and saves and restores the clipboard.
-  follow_scroll = true,
-  -- Ctrl+hint: a URL to the browser, a folder or file to Finder.
+  follow_scroll = true,  -- Ctrl+hint: a URL to the browser, a folder or file to Finder.
   ctrl_action = ":reveal:",
   -- Show the pick in reverse video for 150 ms.
   flash = true,

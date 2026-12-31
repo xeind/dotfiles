@@ -1,5 +1,14 @@
 local pane = require("pane")
 
+local function holds_block(window, block_id)
+  for _, layer in ipairs(window.layers or {}) do
+    for _, block in ipairs(layer.blocks or {}) do
+      if block.block_id == block_id then return true end
+    end
+  end
+  return false
+end
+
 -- Step through every tab of every session, in sidebar order, wrapping
 -- at the ends. The last tab of a session leads to the next session.
 -- While an fzf list is in front, the step moves its selection instead.
@@ -27,7 +36,9 @@ local function step_tab(ctx, delta)
     local view = rex.call("session.view", { session_id = s.session_id })
     for _, w in ipairs(view and view.windows or {}) do
       tabs[#tabs + 1] = { session_id = s.session_id, window_id = w.window_id }
-      if s.session_id == ctx.session_id and w.window_id == view.active_window_id then
+      -- Not view.active_window_id: a tab that a script opens becomes active on
+      -- the server while the app still shows the tab the key was pressed in.
+      if s.session_id == ctx.session_id and holds_block(w, ctx.block_id) then
         current = #tabs
       end
     end

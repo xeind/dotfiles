@@ -17,6 +17,12 @@ rex.bind(p .. "shift+\\", "split_pane", { direction = "right" })
 rex.bind(p .. "-", "split_pane", { direction = "down" })
 rex.bind(p .. "x", "pane.close")
 rex.bind(p .. "z", "pane.zoom")
+-- As in tmux. Rex's copy mode keeps its own vim keys: v, V, y, q.
+rex.bind(p .. "[", "pane.copy_mode.enter")
+-- vim keys Rex's copy mode lacks. No y>y: a sequence in copy mode opens
+-- the key hints panel, and no setting hides it (Rex Discord, 2026-11-18).
+rex.bind("copy/shift+y", "copy_line")
+rex.bind("copy/p", "copy_paste")
 rex.bind(p .. "f", "rex_fingers")
 -- Every pane of the window. Window scope uses the key mode, so Rex shows
 -- its key list popup while the hints are up.
@@ -47,14 +53,21 @@ rex.bind("alt+h", "session.previous")
 rex.bind("alt+l", "session.next")
 
 rex.bind(p .. "g", "lazygit")
+rex.bind(p .. "v", "hunk")
+rex.bind(p .. "shift+v", "hunk_beside")
 rex.bind(p .. "shift+d", "finder")
 -- As in Neovim, with ctrl+b space for its leader: <leader>ff, fg and fo.
--- <leader>, lists buffers there; here rex-pack lists agents, as on ctrl+b a.
+-- <leader>, lists buffers there; here rex-otto lists agents, as on ctrl+b a.
 rex.bind(p .. "space>space", "go_to")
 rex.bind(p .. "space>f>f", "neovim_files")
 rex.bind(p .. "space>f>g", "neovim_grep")
 rex.bind(p .. "space>f>o", "neovim_old_files")
-rex.bind(p .. "space>,", "rex_pack_float")
+rex.bind(p .. "space>,", "rex_otto_float")
+-- As ctrl+o and ctrl+i in vim: the panes you were in, across sessions.
+rex.bind(p .. "o", "client.navigate.back")
+rex.bind(p .. "i", "client.navigate.forward")
+-- rex-undo, for closes that Rex's own undo no longer holds; see init.lua.
+rex.bind(p .. "u", "undo_close")
 rex.bind(p .. "b", "client.sidebar.toggle")
 rex.bind(p .. "shift+;", "client.palette.toggle")
 rex.bind(p .. "shift+r", "client.config.reload")

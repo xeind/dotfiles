@@ -18,6 +18,29 @@ local function scrollback(ctx)
   return table.concat(parts)
 end
 
+-- vim's yy for Rex's built-in copy mode, which has no line yank. Lua
+-- cannot see whether a selection is active, so this always selects the
+-- cursor's line first.
+rex.action{
+  name  = "copy_line",
+  title = "Yank Line in Copy Mode",
+  run   = function()
+    rex.client.queue("pane.copy_mode.select", { mode = "line" })
+    rex.client.queue("pane.copy_mode.yank")
+  end,
+}
+
+-- tmux's copy-and-paste: the yank leaves copy mode, then the paste goes
+-- to the same pane.
+rex.action{
+  name  = "copy_paste",
+  title = "Yank and Paste in Copy Mode",
+  run   = function()
+    rex.client.queue("pane.copy_mode.yank")
+    rex.client.queue("pane.paste")
+  end,
+}
+
 rex.action{
   name  = "copy_mode",
   title = "Copy Mode",
