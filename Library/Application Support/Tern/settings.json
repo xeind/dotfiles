@@ -1,0 +1,16 @@
+{
+  "theme": "Dark",
+  "theme_dark": "nightingale",
+  "cursor": {
+    "shape": "block",
+    "blink": false
+  },
+  "font_size": 14,
+  "ui_font_size": 12,
+  "font_family": "DX-02, JetBrains Mono",
+  "code_font": "DX-02",
+  "font_thicken": false,
+  "padding_x": 6,
+  "option_as_alt": "left",
+  "copy_on_select": true
+}

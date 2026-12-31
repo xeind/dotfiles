@@ -1,0 +1,51 @@
+setupVersion: 3
+theme:
+  dark: nightingale
+  light: nightingale
+composer:
+  shape: band
+  providerIcon: true
+  tokenRate: true
+  bar:
+    - mode
+    - path
+    - git
+    - pr
+    - collab
+    - stream
+    - cost
+    - tree
+    - time_spent
+    - token_out
+  predictions: false
+hideThinkingBlock: false
+tui:
+  vimMode: false
+  vimYankToClipboard: true
+  reactions: false
+display:
+  toolActivity: concise
+  pinnedAgents: full
+  subagentLivePreview: true
+spelling:
+  autocomplete: off
+  typoDetection: false
+emojiAutocomplete: false
+recap:
+  enabled: false
+bash:
+  patterns:
+    - match: git commit*
+      approval: prompt
+    - match: git push*
+      approval: prompt
+    - match: git -C * commit*
+      approval: prompt
+    - match: git -C * push*
+      approval: prompt
+    - match: git -c * commit*
+      approval: prompt
+    - match: git -c * push*
+      approval: prompt
+commit:
+  enabled: false

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
+  "mcpServers": {
+    "rex-pack": {
+      "command": "/Users/xein/dev/rex-pack/bin/rex-pack",
+      "args": ["mcp"],
+      "cwd": "/Users/xein/dev/rex-pack"
+    }
+  }
+}
