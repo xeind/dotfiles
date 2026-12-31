@@ -1,7 +1,10 @@
 // Guards git commands the agent runs through bash:
 // - Asks the user before any command that stages, commits or pushes
 //   (add, stage, rm, mv, commit, push), and blocks it when no one can
-//   answer (print and RPC modes).
+//   answer (print and RPC modes). A command too tall for the pane is shortened there, so that
+//   the answers stay on screen; the whole command still runs.
+// - One answer allows staging and committing for the rest of that session. Everything else, and
+//   `--amend`, is asked every time.
 // - Blocks git commands that skip the repository's hooks (--no-verify,
 //   commit -n, -c core.hooksPath=...), so the agent fixes a failing hook
 //   instead. Quoted text, such as a commit message, does not count.
@@ -16,6 +19,11 @@ const GIT_SUBCOMMAND =
   /(?:^|[\s;&|(`])git((?:\s+(?:-C|-c|--git-dir|--work-tree|--namespace)\s+\S+|\s+--?[\w-]+(?:=\S+)?)*)\s+([a-z][\w-]*)/g;
 
 const APPROVAL_SUBCOMMANDS = new Set(["add", "stage", "rm", "mv", "commit", "push"]);
+const SESSION_SUBCOMMANDS = new Set(["add", "stage", "commit"]);
+
+const YES = "Yes";
+const YES_FOR_SESSION = "Yes, and allow add and commit for this session";
+const NO = "No";
 
 /** Subcommands in the command that need the user's approval, in order. */
 export function subcommandsNeedingApproval(command: string): string[] {
@@ -68,11 +76,68 @@ export function hookSkipReason(command: string): string | null {
   return null;
 }
 
+// Rows pi draws besides the command: the call's row, the title, the three answers, their hint, the
+// rules, the input box and the status lines.
+const ROWS_AROUND = 19;
+const LEAST_ROWS = 6;
+
+/**
+ * The command as the approval shows it. pi's dialog does not scroll: a command taller than the pane
+ * pushes Yes and No off the screen. One that does not fit keeps its first line, every line that
+ * stages, commits or pushes, and its last, then as many others from the top as there is room for, and counts what
+ * it hides.
+ */
+export function fitCommand(command: string, columns: number, rows: number): string {
+  const width = Math.max(20, columns - 2);
+  const room = Math.max(LEAST_ROWS, rows - ROWS_AROUND);
+  const cells = (text: string) => [...text].reduce((sum, char) => sum + ((char.codePointAt(0) ?? 0) >= 0x1100 ? 2 : 1), 0);
+  const height = (line: string) => Math.max(1, Math.ceil(cells(line) / width));
+  const lines = command.split("\n");
+  if (lines.reduce((sum, line) => sum + height(line), 0) <= room) return command;
+
+  // no line takes more than a third of the room, so one cannot crowd out the others
+  const most = Math.max(2, Math.floor(room / 3)) * width;
+  const short = lines.map((line) => {
+    if (cells(line) <= most) return line;
+    const chars = [...line];
+    const half = Math.max(4, Math.floor((most - 40) / 2 / (cells(line) / chars.length)));
+    return `${chars.slice(0, half).join("")} … ${chars.length - 2 * half} characters hidden … ${chars.slice(-half).join("")}`;
+  });
+  const isGit = lines.map((line) => subcommandsNeedingApproval(line).length > 0);
+  const render = (kept: Set<number>): string[] => {
+    const out: string[] = [];
+    for (let i = 0; i < lines.length; ) {
+      if (kept.has(i)) {
+        out.push(short[i++]!);
+        continue;
+      }
+      let hidden = 0;
+      let git = 0;
+      for (; i < lines.length && !kept.has(i); i++) {
+        hidden++;
+        if (isGit[i]) git++;
+      }
+      out.push(`… ${hidden} ${hidden === 1 ? "line" : "lines"} hidden${git ? `, ${git} of them git` : ""} …`);
+    }
+    return out;
+  };
+  let kept = new Set<number>();
+  const all = [...lines.keys()];
+  const byNeed = [0, ...all.filter((i) => isGit[i]), lines.length - 1, ...all];
+  for (const i of byNeed) {
+    const next = new Set(kept).add(i);
+    if (render(next).reduce((sum, line) => sum + height(line), 0) <= room) kept = next;
+  }
+  return render(kept).join("\n");
+}
+
 function isShellTool(toolName: string): boolean {
   return /(^|__)bash$/.test(toolName);
 }
 
 export default function (pi: ExtensionAPI) {
+  let allowedSession: string | undefined;
+
   pi.on("tool_call", async (event, ctx) => {
     if (!isShellTool(event.toolName)) return undefined;
     const input = event.input as { command?: unknown };
@@ -87,12 +152,20 @@ export default function (pi: ExtensionAPI) {
     const subcommands = subcommandsNeedingApproval(command);
     if (subcommands.length > 0) {
       const summary = subcommands.map((name) => `git ${name}`).join(", ");
-      if (!ctx.hasUI) {
+      if (ctx.mode !== "tui") {
         return { block: true, reason: `BLOCKED: ${summary} needs the user's approval, and no one can answer here.` };
       }
-      const approved = await ctx.ui.confirm(`Allow ${summary}?`, command);
-      if (!approved) {
-        return { block: true, reason: `BLOCKED: the user declined ${summary}. Ask before trying again.` };
+      const session = ctx.sessionManager.getSessionId();
+      const canAllowSession =
+        subcommands.every((name) => SESSION_SUBCOMMANDS.has(name)) && !/--amend\b/.test(command.replace(QUOTED, " "));
+      if (!canAllowSession || allowedSession !== session) {
+        const shown = fitCommand(command, process.stdout.columns ?? 80, process.stdout.rows ?? 40);
+        const answers = canAllowSession ? [YES, YES_FOR_SESSION, NO] : [YES, NO];
+        const answer = await ctx.ui.select(`Allow ${summary}?\n${shown}`, answers, { blockedKind: "permission" });
+        if (answer !== YES && answer !== YES_FOR_SESSION) {
+          return { block: true, reason: `BLOCKED: the user declined ${summary}. Ask before trying again.` };
+        }
+        if (answer === YES_FOR_SESSION) allowedSession = session;
       }
     }
 

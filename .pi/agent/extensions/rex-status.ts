@@ -96,6 +96,8 @@ export default function (pi) {
   let promptTitle;
   let name;
   let reply;
+  // The error the last response ended on, such as "Prompt is too long".
+  let failure;
   let scheduled = false;
   // Tool calls in flight by id, oldest first. Calls run in parallel, so the
   // newest one names the current work.
@@ -110,6 +112,7 @@ export default function (pi) {
       return { state: "blocked", kind, msg, title };
     }
     if (active) return { state: "working", msg: [...tools.values()].at(-1), title };
+    if (failure) return { state: "error", msg: failure, title };
     // Before the first run the status is idle, so a rename does not read as finished work.
     return ran ? { state: "done", msg: reply, title } : { state: "idle", title };
   }
@@ -155,6 +158,7 @@ export default function (pi) {
     active = true;
     ran = true;
     reply = undefined;
+    failure = undefined;
     tools.clear();
     name = ctx?.sessionManager?.getSessionName?.();
     publish();
@@ -179,6 +183,13 @@ export default function (pi) {
   pi.on("message_end", (event) => {
     if (event.message.role !== "assistant") return;
     reply = lastLine(event.message) ?? reply;
+    failure = event.message.stopReason === "error" ? event.message.errorMessage || "failed" : undefined;
+  });
+
+  // Compaction clears the way after "Prompt is too long".
+  pi.on("session_compact", () => {
+    failure = undefined;
+    publish();
   });
 
   pi.on("ui_prompt_start", (event) => {

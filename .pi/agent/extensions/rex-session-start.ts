@@ -9,7 +9,9 @@ export default function (pi) {
 
   // Start now, await on first use, so a slow Rex server can't delay startup.
   const context = new Promise((resolve) =>
-    execFile("rex", ["__internal", "session-start", "--agent", "pi"], (error, stdout) =>
+    // --feature-session-naming=false: agents must not rename the session they
+    // run in; swarms of them renamed the owner's session over and over
+    execFile("rex", ["__internal", "session-start", "--agent", "pi", "--feature-session-naming=false"], (error, stdout) =>
       resolve(error ? "" : stdout.trim()),
     ),
   );
