@@ -18,7 +18,6 @@ macos-titlebar-proxy-icon = hidden
 alpha-blending = linear-corrected
 cursor-invert-fg-bg = true
 
-mouse-hide-while-typing = true
 macos-icon = custom-style
 
 # nu via login zsh; integration off since "nushell" adds args the wrapper rejects
