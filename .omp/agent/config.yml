@@ -34,18 +34,6 @@ emojiAutocomplete: false
 recap:
   enabled: false
 bash:
-  patterns:
-    - match: git commit*
-      approval: prompt
-    - match: git push*
-      approval: prompt
-    - match: git -C * commit*
-      approval: prompt
-    - match: git -C * push*
-      approval: prompt
-    - match: git -c * commit*
-      approval: prompt
-    - match: git -c * push*
-      approval: prompt
+  gitGuard: true
 commit:
   enabled: false

@@ -1,0 +1,1 @@
+../../../.pi/agent/extensions/git-command-guard.ts
