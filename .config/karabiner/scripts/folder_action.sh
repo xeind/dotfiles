@@ -15,11 +15,13 @@ AFPLAY=/usr/bin/afplay
 GIT=/usr/bin/git
 HERDR=/Users/xein/.local/bin/herdr
 REX=/Users/xein/.local/bin/rex
+TERN=/Applications/Tern.app/Contents/MacOS/tern
 RUN_APPLESCRIPT=$(dirname "$0")/run_applescript.sh
 
 FINDER_ID=com.apple.finder
 GHOSTTY_ID=com.mitchellh.ghostty
 REX_ID=com.superlogical.rex
+TERN_ID=so.stencil.tern
 
 mode=$1
 
@@ -86,19 +88,35 @@ herdr_pane_dir() {
   "$HERDR" pane list | "$JQ" -r '[.result.panes[] | select(.focused)][0] | (.foreground_cwd // .cwd) // empty'
 }
 
-# The focused Rex pane's folder. Rex titles its front window
-# "<tab> - <session>", and its saved last-focused session goes stale, so
-# the title names the session. With no -b and no REX_BLOCK, rex block
+# The focused Tern block's folder. Tern lists the sessions of its first
+# window, so with several windows this can be another window's folder.
+tern_pane_dir() {
+  env -u TERN_PANE -u TERN_WINDOW_KEY "$TERN" ls --json |
+    "$JQ" -r '[.sessions[] | select(.shown) | .tabs[] | select(.shown) | .blocks[] | select(.focused)][0].cwd // empty'
+}
+
+# The session on the screen of Rex.app, when it shows only one.
+rex_only_session() {
+  "$REX" client list --json |
+    "$JQ" -r '[.clients[] | select(.info.kind == "app") | .session_ids[]?] | unique | if length == 1 then .[0] else empty end'
+}
+
+# The focused Rex pane's folder. With several sessions the title of the
+# front window, "<tab> - <session>", names the right one: the saved
+# last-focused session goes stale. With no -b and no REX_BLOCK, rex block
 # call picks that session's active tab and its focused pane, and returns
 # the folder the pane's shell reported.
 rex_pane_dir() {
   local title session pwd
-  title=$("$RUN_APPLESCRIPT" 'tell application "System Events" to tell process "Rex" to get name of window 1') || return
-  # rex -s also matches labels without case and ID suffixes, so a title
-  # with no session part must not reach it.
-  [[ $title == *" - "* ]] || return
-  session=${title##* - }
-  [ -n "$session" ] || return
+  session=$(rex_only_session)
+  if [ -z "$session" ]; then
+    title=$("$RUN_APPLESCRIPT" 'tell application "System Events" to tell process "Rex" to get name of window 1') || return
+    # rex -s also matches labels without case and ID suffixes, so a title
+    # with no session part must not reach it.
+    [[ $title == *" - "* ]] || return
+    session=${title##* - }
+    [ -n "$session" ] || return
+  fi
   unset REX_BLOCK
   pwd=$("$REX" block call -s "$session" pwd | "$JQ" -r '.pwd // empty')
   if [[ $pwd == file://* ]]; then
@@ -109,11 +127,12 @@ rex_pane_dir() {
   fi
 }
 
-# The folder of the frontmost window: the focused Rex or herdr pane, or
-# the front Finder window.
+# The folder of the frontmost window: the focused Rex, Tern or herdr pane,
+# or the front Finder window.
 front_pane_dir() {
   case $front in
     "$REX_ID") rex_pane_dir ;;
+    "$TERN_ID") tern_pane_dir ;;
     "$GHOSTTY_ID") herdr_pane_dir ;;
     "$FINDER_ID") finder_paths | "$HEAD" -n 1 ;;
   esac
@@ -282,20 +301,8 @@ case $front:$mode in
       ok "Copied $(tilde "$folder")"
     fi
     ;;
-  "$REX_ID":copy)
-    dir=$(rex_pane_dir)
-    [ -n "$dir" ] || { fail "No folder in this pane"; exit 1; }
-    printf '%s' "$dir" | "$PBCOPY"
-    ok "Copied $(tilde "$dir")"
-    ;;
-  "$REX_ID":reveal)
-    dir=$(rex_pane_dir)
-    [ -n "$dir" ] || { fail "No folder in this pane"; exit 1; }
-    "$OPEN" "$dir"
-    ok "Opened $(tilde "$dir") in Finder"
-    ;;
-  "$GHOSTTY_ID":copy)
-    dir=$(herdr_pane_dir)
+  "$REX_ID":copy | "$TERN_ID":copy | "$GHOSTTY_ID":copy)
+    dir=$(front_pane_dir)
     [ -n "$dir" ] || { fail "No folder in this pane"; exit 1; }
     printf '%s' "$dir" | "$PBCOPY"
     ok "Copied $(tilde "$dir")"
@@ -303,8 +310,8 @@ case $front:$mode in
   "$FINDER_ID":reveal)
     fail "Already in Finder"
     ;;
-  "$GHOSTTY_ID":reveal)
-    dir=$(herdr_pane_dir)
+  "$REX_ID":reveal | "$TERN_ID":reveal | "$GHOSTTY_ID":reveal)
+    dir=$(front_pane_dir)
     [ -n "$dir" ] || { fail "No folder in this pane"; exit 1; }
     "$OPEN" "$dir"
     ok "Opened $(tilde "$dir") in Finder"
