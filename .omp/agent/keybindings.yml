@@ -1,0 +1,4 @@
+# In Tern, app.agents.hub only focuses the subagent cards, and does nothing in a chat without any.
+# app.session.observe always opens the full Agent Hub. Double-tap ← still focuses the cards.
+app.agents.hub: []
+app.session.observe: [Alt+A, Ctrl+S]
