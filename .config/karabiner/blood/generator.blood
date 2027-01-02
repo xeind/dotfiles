@@ -8,7 +8,7 @@ pub struct BuildError { pub message: str }
 
 /// `socket` is where hyperdash-usage-receiver listens for one datagram per press.
 pub fn generate_rules(layers: Vec<Layer>, socket: str) -> Vec<Rule> needs { std.sys.Fs } fails { BuildError, std.sys.IoError } {
-    let rules: Vec<Rule> = [hyper_rule()]
+    let rules: Vec<Rule> = [hyper_rule(), globe_rule()]
     for layer in layers { rules.push(layer_rule(layer, layers, socket)?) }
     rules
 }
@@ -24,6 +24,28 @@ fn hyper_rule() -> Rule {
             to_after_key_up: [To.set("hyper", 0)],
             to_if_alone: [To { key_code: .Some(.Escape) }],
         }],
+    }
+}
+
+/// Globe is a second Control. Screwgate's top row reads `screwgate_fn`, so that Globe+F1 still
+/// changes the brightness. Control changes what the Mission Control key does, but not the app.
+fn globe_rule() -> Rule {
+    Rule {
+        description: "Globe Key (⌃)",
+        manipulators: [
+            Manipulator {
+                description: .Some("Globe -> Control"),
+                r#from: From.any_modifiers(.Fn),
+                to: [To.set("screwgate_fn", 1), To { key_code: .Some(.LeftControl) }],
+                to_after_key_up: [To.set("screwgate_fn", 0)],
+            },
+            Manipulator {
+                description: .Some("Globe+F3: Mission Control"),
+                r#from: From.any_modifiers(.F3),
+                to: [To { shell_command: .Some("open -a 'Mission Control'") }],
+                conditions: [Condition { name: "screwgate_fn", value: 1 }],
+            },
+        ],
     }
 }
 

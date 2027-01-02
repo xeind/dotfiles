@@ -12,6 +12,7 @@
             "manipulators": [
               {
                 "description": "Caps Lock -> Hyper Key",
+                "type": "basic",
                 "from": {
                   "key_code": "caps_lock",
                   "modifiers": {
@@ -40,8 +41,67 @@
                   {
                     "key_code": "escape"
                   }
+                ]
+              }
+            ]
+          },
+          {
+            "description": "Globe Key (⌃)",
+            "manipulators": [
+              {
+                "description": "Globe -> Control",
+                "type": "basic",
+                "from": {
+                  "key_code": "fn",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "set_variable": {
+                      "name": "screwgate_fn",
+                      "value": 1
+                    }
+                  },
+                  {
+                    "key_code": "left_control"
+                  }
                 ],
-                "type": "basic"
+                "to_after_key_up": [
+                  {
+                    "set_variable": {
+                      "name": "screwgate_fn",
+                      "value": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "description": "Globe+F3: Mission Control",
+                "type": "basic",
+                "from": {
+                  "key_code": "f3",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "to": [
+                  {
+                    "shell_command": "open -a 'Mission Control'"
+                  }
+                ],
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "screwgate_fn",
+                    "value": 1
+                  }
+                ]
               }
             ]
           },
@@ -59,19 +119,19 @@
                     ]
                   }
                 },
-                "to_after_key_up": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer_b",
-                      "value": 0
-                    }
-                  }
-                ],
                 "to": [
                   {
                     "set_variable": {
                       "name": "hyper_sublayer_b",
                       "value": 1
+                    }
+                  }
+                ],
+                "to_after_key_up": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer_b",
+                      "value": 0
                     }
                   }
                 ],
@@ -119,6 +179,16 @@
                 ]
               },
               {
+                "description": "Open https://x.com",
+                "type": "basic",
+                "from": {
+                  "key_code": "x",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -133,16 +203,6 @@
                     "shell_command": "open https://x.com"
                   }
                 ],
-                "description": "Open https://x.com",
-                "type": "basic",
-                "from": {
-                  "key_code": "x",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -152,6 +212,16 @@
                 ]
               },
               {
+                "description": "Open https://youtube.com",
+                "type": "basic",
+                "from": {
+                  "key_code": "y",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -166,16 +236,6 @@
                     "shell_command": "open https://youtube.com"
                   }
                 ],
-                "description": "Open https://youtube.com",
-                "type": "basic",
-                "from": {
-                  "key_code": "y",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -185,6 +245,16 @@
                 ]
               },
               {
+                "description": "Open https://facebook.com",
+                "type": "basic",
+                "from": {
+                  "key_code": "f",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -199,16 +269,6 @@
                     "shell_command": "open https://facebook.com"
                   }
                 ],
-                "description": "Open https://facebook.com",
-                "type": "basic",
-                "from": {
-                  "key_code": "f",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -218,6 +278,16 @@
                 ]
               },
               {
+                "description": "Open https://github.com",
+                "type": "basic",
+                "from": {
+                  "key_code": "g",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -232,16 +302,6 @@
                     "shell_command": "open https://github.com"
                   }
                 ],
-                "description": "Open https://github.com",
-                "type": "basic",
-                "from": {
-                  "key_code": "g",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -251,6 +311,16 @@
                 ]
               },
               {
+                "description": "Open https://reddit.com",
+                "type": "basic",
+                "from": {
+                  "key_code": "r",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -265,16 +335,6 @@
                     "shell_command": "open https://reddit.com"
                   }
                 ],
-                "description": "Open https://reddit.com",
-                "type": "basic",
-                "from": {
-                  "key_code": "r",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -284,6 +344,16 @@
                 ]
               },
               {
+                "description": "Open https://chatgpt.com",
+                "type": "basic",
+                "from": {
+                  "key_code": "c",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -298,16 +368,6 @@
                     "shell_command": "open https://chatgpt.com"
                   }
                 ],
-                "description": "Open https://chatgpt.com",
-                "type": "basic",
-                "from": {
-                  "key_code": "c",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -317,6 +377,16 @@
                 ]
               },
               {
+                "description": "Open https://mail.google.com/mail/u/0/#inbox",
+                "type": "basic",
+                "from": {
+                  "key_code": "m",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -331,16 +401,6 @@
                     "shell_command": "open https://mail.google.com/mail/u/0/#inbox"
                   }
                 ],
-                "description": "Open https://mail.google.com/mail/u/0/#inbox",
-                "type": "basic",
-                "from": {
-                  "key_code": "m",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -350,6 +410,16 @@
                 ]
               },
               {
+                "description": "Open https://photos.google.com/u/3/",
+                "type": "basic",
+                "from": {
+                  "key_code": "p",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -364,16 +434,6 @@
                     "shell_command": "open https://photos.google.com/u/3/"
                   }
                 ],
-                "description": "Open https://photos.google.com/u/3/",
-                "type": "basic",
-                "from": {
-                  "key_code": "p",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -383,6 +443,16 @@
                 ]
               },
               {
+                "description": "Open https://linkedin.com",
+                "type": "basic",
+                "from": {
+                  "key_code": "l",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -397,16 +467,6 @@
                     "shell_command": "open https://linkedin.com"
                   }
                 ],
-                "description": "Open https://linkedin.com",
-                "type": "basic",
-                "from": {
-                  "key_code": "l",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -431,19 +491,19 @@
                     ]
                   }
                 },
-                "to_after_key_up": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer_o",
-                      "value": 0
-                    }
-                  }
-                ],
                 "to": [
                   {
                     "set_variable": {
                       "name": "hyper_sublayer_o",
                       "value": 1
+                    }
+                  }
+                ],
+                "to_after_key_up": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer_o",
+                      "value": 0
                     }
                   }
                 ],
@@ -491,6 +551,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Bitwarden.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "w",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -509,16 +579,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Bitwarden.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "w",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -528,6 +588,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Firefox.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "b",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -546,16 +616,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Firefox.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "b",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -565,6 +625,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Zen Browser.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "z",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -583,16 +653,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Zen Browser.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "z",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -602,6 +662,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Discord.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "d",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -620,16 +690,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Discord.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "d",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -639,6 +699,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Tern.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "t",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -657,16 +727,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Tern.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "t",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -676,6 +736,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Rex.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "r",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -694,16 +764,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Rex.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "r",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -713,6 +773,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Obsidian.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "m",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -731,16 +801,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Obsidian.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "m",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -750,6 +810,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Finder.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "f",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -768,16 +838,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Finder.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "f",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -787,6 +847,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Things3.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "n",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -805,16 +875,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Things3.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "n",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -824,6 +884,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Skim.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "p",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -842,16 +912,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Skim.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "p",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -861,6 +921,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Helium.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "h",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -879,16 +949,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Helium.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "h",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -898,6 +958,16 @@
                 ]
               },
               {
+                "description": "Open -a 'Zed.app'",
+                "type": "basic",
+                "from": {
+                  "key_code": "c",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -916,16 +986,6 @@
                     }
                   }
                 ],
-                "description": "Open -a 'Zed.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "c",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -950,19 +1010,19 @@
                     ]
                   }
                 },
-                "to_after_key_up": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer_w",
-                      "value": 0
-                    }
-                  }
-                ],
                 "to": [
                   {
                     "set_variable": {
                       "name": "hyper_sublayer_w",
                       "value": 1
+                    }
+                  }
+                ],
+                "to_after_key_up": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer_w",
+                      "value": 0
                     }
                   }
                 ],
@@ -1010,6 +1070,16 @@
                 ]
               },
               {
+                "description": "Mission Control",
+                "type": "basic",
+                "from": {
+                  "key_code": "spacebar",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1024,16 +1094,6 @@
                     "key_code": "mission_control"
                   }
                 ],
-                "description": "Mission Control",
-                "type": "basic",
-                "from": {
-                  "key_code": "spacebar",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1043,6 +1103,16 @@
                 ]
               },
               {
+                "description": "Window: previous-display",
+                "type": "basic",
+                "from": {
+                  "key_code": "y",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1062,16 +1132,6 @@
                     ]
                   }
                 ],
-                "description": "Window: previous-display",
-                "type": "basic",
-                "from": {
-                  "key_code": "y",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1081,6 +1141,16 @@
                 ]
               },
               {
+                "description": "Window: next-display",
+                "type": "basic",
+                "from": {
+                  "key_code": "o",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1100,16 +1170,6 @@
                     ]
                   }
                 ],
-                "description": "Window: next-display",
-                "type": "basic",
-                "from": {
-                  "key_code": "o",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1119,6 +1179,16 @@
                 ]
               },
               {
+                "description": "Window: top-half",
+                "type": "basic",
+                "from": {
+                  "key_code": "k",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1138,16 +1208,6 @@
                     ]
                   }
                 ],
-                "description": "Window: top-half",
-                "type": "basic",
-                "from": {
-                  "key_code": "k",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1157,6 +1217,16 @@
                 ]
               },
               {
+                "description": "Window: bottom-half",
+                "type": "basic",
+                "from": {
+                  "key_code": "j",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1176,16 +1246,6 @@
                     ]
                   }
                 ],
-                "description": "Window: bottom-half",
-                "type": "basic",
-                "from": {
-                  "key_code": "j",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1195,6 +1255,16 @@
                 ]
               },
               {
+                "description": "Window: left-half",
+                "type": "basic",
+                "from": {
+                  "key_code": "h",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1214,16 +1284,6 @@
                     ]
                   }
                 ],
-                "description": "Window: left-half",
-                "type": "basic",
-                "from": {
-                  "key_code": "h",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1233,6 +1293,16 @@
                 ]
               },
               {
+                "description": "Window: right-half",
+                "type": "basic",
+                "from": {
+                  "key_code": "l",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1252,16 +1322,6 @@
                     ]
                   }
                 ],
-                "description": "Window: right-half",
-                "type": "basic",
-                "from": {
-                  "key_code": "l",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1271,6 +1331,16 @@
                 ]
               },
               {
+                "description": "Window: maximize",
+                "type": "basic",
+                "from": {
+                  "key_code": "f",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1290,16 +1360,6 @@
                     ]
                   }
                 ],
-                "description": "Window: maximize",
-                "type": "basic",
-                "from": {
-                  "key_code": "f",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1309,6 +1369,16 @@
                 ]
               },
               {
+                "description": "Window: top-right",
+                "type": "basic",
+                "from": {
+                  "key_code": "e",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1328,16 +1398,6 @@
                     ]
                   }
                 ],
-                "description": "Window: top-right",
-                "type": "basic",
-                "from": {
-                  "key_code": "e",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1347,6 +1407,16 @@
                 ]
               },
               {
+                "description": "Window: top-left",
+                "type": "basic",
+                "from": {
+                  "key_code": "q",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1366,16 +1436,6 @@
                     ]
                   }
                 ],
-                "description": "Window: top-left",
-                "type": "basic",
-                "from": {
-                  "key_code": "q",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1385,6 +1445,16 @@
                 ]
               },
               {
+                "description": "Window: bottom-left",
+                "type": "basic",
+                "from": {
+                  "key_code": "a",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1404,16 +1474,6 @@
                     ]
                   }
                 ],
-                "description": "Window: bottom-left",
-                "type": "basic",
-                "from": {
-                  "key_code": "a",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1423,6 +1483,16 @@
                 ]
               },
               {
+                "description": "Window: bottom-right",
+                "type": "basic",
+                "from": {
+                  "key_code": "d",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1442,16 +1512,6 @@
                     ]
                   }
                 ],
-                "description": "Window: bottom-right",
-                "type": "basic",
-                "from": {
-                  "key_code": "d",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1461,6 +1521,16 @@
                 ]
               },
               {
+                "description": "Window: center",
+                "type": "basic",
+                "from": {
+                  "key_code": "s",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1480,16 +1550,6 @@
                     ]
                   }
                 ],
-                "description": "Window: center",
-                "type": "basic",
-                "from": {
-                  "key_code": "s",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1499,6 +1559,16 @@
                 ]
               },
               {
+                "description": "Window: specified",
+                "type": "basic",
+                "from": {
+                  "key_code": "x",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1518,16 +1588,6 @@
                     ]
                   }
                 ],
-                "description": "Window: specified",
-                "type": "basic",
-                "from": {
-                  "key_code": "x",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1537,6 +1597,16 @@
                 ]
               },
               {
+                "description": "Window: bottom-left-sixth",
+                "type": "basic",
+                "from": {
+                  "key_code": "z",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1556,16 +1626,6 @@
                     ]
                   }
                 ],
-                "description": "Window: bottom-left-sixth",
-                "type": "basic",
-                "from": {
-                  "key_code": "z",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1575,6 +1635,16 @@
                 ]
               },
               {
+                "description": "Window: bottom-right-sixth",
+                "type": "basic",
+                "from": {
+                  "key_code": "c",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1594,16 +1664,6 @@
                     ]
                   }
                 ],
-                "description": "Window: bottom-right-sixth",
-                "type": "basic",
-                "from": {
-                  "key_code": "c",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1613,6 +1673,16 @@
                 ]
               },
               {
+                "description": "Window: almost-maximize",
+                "type": "basic",
+                "from": {
+                  "key_code": "return_or_enter",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1632,16 +1702,6 @@
                     ]
                   }
                 ],
-                "description": "Window: almost-maximize",
-                "type": "basic",
-                "from": {
-                  "key_code": "return_or_enter",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1651,6 +1711,16 @@
                 ]
               },
               {
+                "description": "Window: restore",
+                "type": "basic",
+                "from": {
+                  "key_code": "delete_or_backspace",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1670,16 +1740,6 @@
                     ]
                   }
                 ],
-                "description": "Window: restore",
-                "type": "basic",
-                "from": {
-                  "key_code": "delete_or_backspace",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1689,6 +1749,16 @@
                 ]
               },
               {
+                "description": "Window: larger",
+                "type": "basic",
+                "from": {
+                  "key_code": "period",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1708,16 +1778,6 @@
                     ]
                   }
                 ],
-                "description": "Window: larger",
-                "type": "basic",
-                "from": {
-                  "key_code": "period",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1727,6 +1787,16 @@
                 ]
               },
               {
+                "description": "Window: smaller",
+                "type": "basic",
+                "from": {
+                  "key_code": "comma",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1746,16 +1816,6 @@
                     ]
                   }
                 ],
-                "description": "Window: smaller",
-                "type": "basic",
-                "from": {
-                  "key_code": "comma",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1766,6 +1826,15 @@
               },
               {
                 "description": "Window: Hide",
+                "type": "basic",
+                "from": {
+                  "key_code": "semicolon",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1783,15 +1852,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "semicolon",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1802,6 +1862,15 @@
               },
               {
                 "description": "Window: Move Tab Left",
+                "type": "basic",
+                "from": {
+                  "key_code": "r",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1820,15 +1889,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "r",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1839,6 +1899,15 @@
               },
               {
                 "description": "Window: Move Tab Right",
+                "type": "basic",
+                "from": {
+                  "key_code": "t",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1857,15 +1926,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "t",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1876,6 +1936,15 @@
               },
               {
                 "description": "Window: Previous Tab",
+                "type": "basic",
+                "from": {
+                  "key_code": "u",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1894,15 +1963,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "u",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1913,6 +1973,15 @@
               },
               {
                 "description": "Window: Next Tab",
+                "type": "basic",
+                "from": {
+                  "key_code": "i",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1930,15 +1999,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "i",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1949,6 +2009,15 @@
               },
               {
                 "description": "Window: Next Window",
+                "type": "basic",
+                "from": {
+                  "key_code": "n",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -1966,15 +2035,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "n",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -1985,6 +2045,15 @@
               },
               {
                 "description": "Window: Back",
+                "type": "basic",
+                "from": {
+                  "key_code": "b",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2002,15 +2071,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "b",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2021,6 +2081,15 @@
               },
               {
                 "description": "Window: Forward",
+                "type": "basic",
+                "from": {
+                  "key_code": "m",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2038,15 +2107,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "m",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2071,19 +2131,19 @@
                     ]
                   }
                 },
-                "to_after_key_up": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer_c",
-                      "value": 0
-                    }
-                  }
-                ],
                 "to": [
                   {
                     "set_variable": {
                       "name": "hyper_sublayer_c",
                       "value": 1
+                    }
+                  }
+                ],
+                "to_after_key_up": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer_c",
+                      "value": 0
                     }
                   }
                 ],
@@ -2132,6 +2192,15 @@
               },
               {
                 "description": "Screenshot all-purpose",
+                "type": "basic",
+                "from": {
+                  "key_code": "a",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2150,15 +2219,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "a",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2169,6 +2229,15 @@
               },
               {
                 "description": "Screenshot area",
+                "type": "basic",
+                "from": {
+                  "key_code": "w",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2187,15 +2256,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "w",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2206,6 +2266,15 @@
               },
               {
                 "description": "Screenshot window",
+                "type": "basic",
+                "from": {
+                  "key_code": "e",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2224,15 +2293,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "e",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2243,6 +2303,15 @@
               },
               {
                 "description": "Screenshot screen",
+                "type": "basic",
+                "from": {
+                  "key_code": "q",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2261,15 +2330,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "q",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2280,6 +2340,15 @@
               },
               {
                 "description": "Scrollshot",
+                "type": "basic",
+                "from": {
+                  "key_code": "d",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2298,15 +2367,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "d",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2317,6 +2377,15 @@
               },
               {
                 "description": "OCR Text",
+                "type": "basic",
+                "from": {
+                  "key_code": "s",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2335,15 +2404,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "s",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2354,6 +2414,15 @@
               },
               {
                 "description": "Open Clipboard",
+                "type": "basic",
+                "from": {
+                  "key_code": "k",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2372,15 +2441,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "k",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2391,6 +2451,15 @@
               },
               {
                 "description": "Close all Overlays",
+                "type": "basic",
+                "from": {
+                  "key_code": "z",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2409,15 +2478,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "z",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2428,6 +2488,15 @@
               },
               {
                 "description": "Open Clipboard History",
+                "type": "basic",
+                "from": {
+                  "key_code": "delete_or_backspace",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2446,15 +2515,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "delete_or_backspace",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2479,19 +2539,19 @@
                     ]
                   }
                 },
-                "to_after_key_up": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer_f",
-                      "value": 0
-                    }
-                  }
-                ],
                 "to": [
                   {
                     "set_variable": {
                       "name": "hyper_sublayer_f",
                       "value": 1
+                    }
+                  }
+                ],
+                "to_after_key_up": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer_f",
+                      "value": 0
                     }
                   }
                 ],
@@ -2539,6 +2599,16 @@
                 ]
               },
               {
+                "description": "Tinycast: Copy Path",
+                "type": "basic",
+                "from": {
+                  "key_code": "p",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2558,16 +2628,6 @@
                     ]
                   }
                 ],
-                "description": "Tinycast: Copy Path",
-                "type": "basic",
-                "from": {
-                  "key_code": "p",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2577,6 +2637,16 @@
                 ]
               },
               {
+                "description": "Tinycast: Open in Finder",
+                "type": "basic",
+                "from": {
+                  "key_code": "o",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2596,16 +2666,6 @@
                     ]
                   }
                 ],
-                "description": "Tinycast: Open in Finder",
-                "type": "basic",
-                "from": {
-                  "key_code": "o",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2615,6 +2675,16 @@
                 ]
               },
               {
+                "description": "Tinycast: Reveal Copied Path",
+                "type": "basic",
+                "from": {
+                  "key_code": "r",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2634,16 +2704,6 @@
                     ]
                   }
                 ],
-                "description": "Tinycast: Reveal Copied Path",
-                "type": "basic",
-                "from": {
-                  "key_code": "r",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2668,19 +2728,19 @@
                     ]
                   }
                 },
-                "to_after_key_up": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer_s",
-                      "value": 0
-                    }
-                  }
-                ],
                 "to": [
                   {
                     "set_variable": {
                       "name": "hyper_sublayer_s",
                       "value": 1
+                    }
+                  }
+                ],
+                "to_after_key_up": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer_s",
+                      "value": 0
                     }
                   }
                 ],
@@ -2728,6 +2788,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "u",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2742,15 +2811,6 @@
                     "key_code": "volume_increment"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "u",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2760,6 +2820,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "j",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2774,15 +2843,6 @@
                     "key_code": "volume_decrement"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "j",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2792,6 +2852,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "i",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2806,15 +2875,6 @@
                     "key_code": "display_brightness_increment"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "i",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2824,6 +2884,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "k",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2838,15 +2907,6 @@
                     "key_code": "display_brightness_decrement"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "k",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2856,6 +2916,16 @@
                 ]
               },
               {
+                "description": "Lock Screen",
+                "type": "basic",
+                "from": {
+                  "key_code": "l",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2874,16 +2944,6 @@
                     ]
                   }
                 ],
-                "description": "Lock Screen",
-                "type": "basic",
-                "from": {
-                  "key_code": "l",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2893,6 +2953,16 @@
                 ]
               },
               {
+                "description": "Open Notification Center",
+                "type": "basic",
+                "from": {
+                  "key_code": "n",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2907,16 +2977,6 @@
                     "shell_command": "~/.config/karabiner/scripts/open_notification_center.sh"
                   }
                 ],
-                "description": "Open Notification Center",
-                "type": "basic",
-                "from": {
-                  "key_code": "n",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2926,6 +2986,16 @@
                 ]
               },
               {
+                "description": "Dismiss Notifications",
+                "type": "basic",
+                "from": {
+                  "key_code": "m",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2940,16 +3010,6 @@
                     "shell_command": "~/.config/karabiner/scripts/run_applescript.sh -f ~/.config/karabiner/scripts/dismiss_notifications.applescript"
                   }
                 ],
-                "description": "Dismiss Notifications",
-                "type": "basic",
-                "from": {
-                  "key_code": "m",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2959,6 +3019,16 @@
                 ]
               },
               {
+                "description": "System Settings",
+                "type": "basic",
+                "from": {
+                  "key_code": "p",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -2977,16 +3047,6 @@
                     }
                   }
                 ],
-                "description": "System Settings",
-                "type": "basic",
-                "from": {
-                  "key_code": "p",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -2996,6 +3056,16 @@
                 ]
               },
               {
+                "description": "Toggle Do Not Disturb",
+                "type": "basic",
+                "from": {
+                  "key_code": "d",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3010,16 +3080,6 @@
                     "key_code": "f19"
                   }
                 ],
-                "description": "Toggle Do Not Disturb",
-                "type": "basic",
-                "from": {
-                  "key_code": "d",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3029,6 +3089,16 @@
                 ]
               },
               {
+                "description": "Tinycast: Open Camera",
+                "type": "basic",
+                "from": {
+                  "key_code": "c",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3048,16 +3118,6 @@
                     ]
                   }
                 ],
-                "description": "Tinycast: Open Camera",
-                "type": "basic",
-                "from": {
-                  "key_code": "c",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3067,6 +3127,16 @@
                 ]
               },
               {
+                "description": "Toggle Audio Hijack (Clean Mic)",
+                "type": "basic",
+                "from": {
+                  "key_code": "v",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3081,16 +3151,6 @@
                     "shell_command": "~/.config/karabiner/scripts/toggle_clean_mic.sh"
                   }
                 ],
-                "description": "Toggle Audio Hijack (Clean Mic)",
-                "type": "basic",
-                "from": {
-                  "key_code": "v",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3100,6 +3160,16 @@
                 ]
               },
               {
+                "description": "Tinycast: Toggle Awake",
+                "type": "basic",
+                "from": {
+                  "key_code": "a",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3119,16 +3189,6 @@
                     ]
                   }
                 ],
-                "description": "Tinycast: Toggle Awake",
-                "type": "basic",
-                "from": {
-                  "key_code": "a",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3138,6 +3198,16 @@
                 ]
               },
               {
+                "description": "Tinycast: Hold Screen On",
+                "type": "basic",
+                "from": {
+                  "key_code": "h",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3157,16 +3227,6 @@
                     ]
                   }
                 ],
-                "description": "Tinycast: Hold Screen On",
-                "type": "basic",
-                "from": {
-                  "key_code": "h",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3176,6 +3236,16 @@
                 ]
               },
               {
+                "description": "Tinycast: Screen Off",
+                "type": "basic",
+                "from": {
+                  "key_code": "x",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3195,16 +3265,6 @@
                     ]
                   }
                 ],
-                "description": "Tinycast: Screen Off",
-                "type": "basic",
-                "from": {
-                  "key_code": "x",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3214,6 +3274,16 @@
                 ]
               },
               {
+                "description": "Recording Mode (toggle menu bar)",
+                "type": "basic",
+                "from": {
+                  "key_code": "r",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3228,16 +3298,6 @@
                     "shell_command": "~/.config/karabiner/scripts/run_applescript.sh 'tell application \"System Events\" to tell dock preferences to set autohide menu bar to not autohide menu bar'"
                   }
                 ],
-                "description": "Recording Mode (toggle menu bar)",
-                "type": "basic",
-                "from": {
-                  "key_code": "r",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3247,6 +3307,16 @@
                 ]
               },
               {
+                "description": "hyperdash",
+                "type": "basic",
+                "from": {
+                  "key_code": "q",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3261,16 +3331,6 @@
                     "shell_command": "/opt/homebrew/bin/hs -c 'hyperdash.toggle()'"
                   }
                 ],
-                "description": "hyperdash",
-                "type": "basic",
-                "from": {
-                  "key_code": "q",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3295,19 +3355,19 @@
                     ]
                   }
                 },
-                "to_after_key_up": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer_v",
-                      "value": 0
-                    }
-                  }
-                ],
                 "to": [
                   {
                     "set_variable": {
                       "name": "hyper_sublayer_v",
                       "value": 1
+                    }
+                  }
+                ],
+                "to_after_key_up": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer_v",
+                      "value": 0
                     }
                   }
                 ],
@@ -3355,6 +3415,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "h",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3369,15 +3438,6 @@
                     "key_code": "left_arrow"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "h",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3387,6 +3447,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "j",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3401,15 +3470,6 @@
                     "key_code": "down_arrow"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "j",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3419,6 +3479,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "k",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3433,15 +3502,6 @@
                     "key_code": "up_arrow"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "k",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3451,6 +3511,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "l",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3465,15 +3534,6 @@
                     "key_code": "right_arrow"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "l",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3483,6 +3543,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "u",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3497,15 +3566,6 @@
                     "key_code": "page_down"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "u",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3515,6 +3575,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "i",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3529,15 +3598,6 @@
                     "key_code": "page_up"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "i",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3547,6 +3607,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "w",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3561,15 +3630,6 @@
                     "key_code": "page_up"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "w",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3579,6 +3639,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "s",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3593,15 +3662,6 @@
                     "key_code": "page_down"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "s",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3611,6 +3671,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "q",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3625,15 +3694,6 @@
                     "pointing_button": "button1"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "q",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3643,6 +3703,15 @@
                 ]
               },
               {
+                "type": "basic",
+                "from": {
+                  "key_code": "e",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3657,15 +3726,6 @@
                     "pointing_button": "button2"
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "e",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3676,6 +3736,15 @@
               },
               {
                 "description": "Move Word Left",
+                "type": "basic",
+                "from": {
+                  "key_code": "b",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3693,15 +3762,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "b",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3712,6 +3772,15 @@
               },
               {
                 "description": "Move Word Right",
+                "type": "basic",
+                "from": {
+                  "key_code": "m",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3729,15 +3798,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "m",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3748,6 +3808,15 @@
               },
               {
                 "description": "Delete Word",
+                "type": "basic",
+                "from": {
+                  "key_code": "n",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3765,15 +3834,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "n",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3784,6 +3844,15 @@
               },
               {
                 "description": "Tockpad: Click",
+                "type": "basic",
+                "from": {
+                  "key_code": "spacebar",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3802,15 +3871,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "spacebar",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3821,6 +3881,15 @@
               },
               {
                 "description": "Tockpad: Scroll",
+                "type": "basic",
+                "from": {
+                  "key_code": "x",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3839,15 +3908,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "x",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3858,6 +3918,15 @@
               },
               {
                 "description": "Tockpad: Search",
+                "type": "basic",
+                "from": {
+                  "key_code": "f",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3876,15 +3945,6 @@
                     ]
                   }
                 ],
-                "type": "basic",
-                "from": {
-                  "key_code": "f",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
@@ -3909,19 +3969,19 @@
                     ]
                   }
                 },
-                "to_after_key_up": [
-                  {
-                    "set_variable": {
-                      "name": "hyper_sublayer_r",
-                      "value": 0
-                    }
-                  }
-                ],
                 "to": [
                   {
                     "set_variable": {
                       "name": "hyper_sublayer_r",
                       "value": 1
+                    }
+                  }
+                ],
+                "to_after_key_up": [
+                  {
+                    "set_variable": {
+                      "name": "hyper_sublayer_r",
+                      "value": 0
                     }
                   }
                 ],
@@ -3969,6 +4029,16 @@
                 ]
               },
               {
+                "description": "Tinycast: Search Emoji",
+                "type": "basic",
+                "from": {
+                  "key_code": "e",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
                 "to": [
                   {
                     "send_user_command": {
@@ -3988,16 +4058,6 @@
                     ]
                   }
                 ],
-                "description": "Tinycast: Search Emoji",
-                "type": "basic",
-                "from": {
-                  "key_code": "e",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
                 "conditions": [
                   {
                     "type": "variable_if",
