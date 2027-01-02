@@ -2,6 +2,7 @@
 .config/karabiner/automatic_backups/
 .config/karabiner/node_modules/
 *.bak*
+*.backup-*
 *_backup.json
 __pycache__/
 .claude/settings.local.json
@@ -33,6 +34,8 @@ __pycache__/
 !.config/linearmouse/linearmouse.json
 .config/openlogi/*
 !.config/openlogi/config.toml
+.config/mopsy/*
+!.config/mopsy/config.toml
 .omp/*
 !.omp/agent/
 .omp/agent/*

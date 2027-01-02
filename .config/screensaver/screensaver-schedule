@@ -1,0 +1,63 @@
+#!/usr/bin/python3 -I
+import plistlib
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+INDEX_PATH = Path.home() / "Library/Application Support/com.apple.wallpaper/Store/Index.plist"
+
+SEQUOIA_SUNRISE = "6D6834A4-2F0F-479A-B053-7D4DC5CB8EB7"
+SEQUOIA_MORNING = "F88CDF4A-9681-4D1F-88FE-34F1A3C6A62B"
+SEQUOIA_NIGHT = "97C3047F-ED39-472C-9778-CABF25D8682D"
+
+
+# Chosen by look, not Apple's names: "Morning" is the foggy one, and
+# "Sunrise" has low golden light that reads as late afternoon.
+def asset_for_hour(hour: int) -> str:
+    if 5 <= hour < 12:
+        return SEQUOIA_MORNING
+    if 12 <= hour < 17:
+        return SEQUOIA_SUNRISE
+    return SEQUOIA_NIGHT
+
+
+def screensaver_entries(index: dict):
+    def from_layout(layout: dict):
+        if layout and layout.get("Idle"):
+            yield layout["Idle"]
+        for display in (layout or {}).get("Displays", {}).values():
+            if display.get("Idle"):
+                yield display["Idle"]
+
+    yield from from_layout(index.get("SystemDefault"))
+    yield from from_layout({"Displays": index.get("Displays", {})})
+    for space in index.get("Spaces", {}).values():
+        yield from from_layout(space.get("Default"))
+        yield from from_layout({"Displays": space.get("Displays", {})})
+
+
+def main() -> None:
+    hour = int(sys.argv[1]) if len(sys.argv) > 1 else datetime.now().hour
+    asset_id = asset_for_hour(hour)
+    choice = {
+        "Configuration": plistlib.dumps({"assetID": asset_id}, fmt=plistlib.FMT_BINARY),
+        "Files": [],
+        "Provider": "com.apple.wallpaper.choice.aerials",
+    }
+
+    with INDEX_PATH.open("rb") as file:
+        index = plistlib.load(file)
+
+    for entry in screensaver_entries(index):
+        entry["Content"]["Choices"] = [dict(choice)]
+
+    with INDEX_PATH.open("wb") as file:
+        plistlib.dump(index, file, fmt=plistlib.FMT_BINARY)
+
+    subprocess.run(["killall", "WallpaperAgent"], check=False)
+    print(asset_id)
+
+
+if __name__ == "__main__":
+    main()

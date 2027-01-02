@@ -1,0 +1,224 @@
+# Mopsy configuration. Every key below is optional; a missing key takes its default.
+# An unknown key is an error and Mopsy falls back to the defaults for the whole file.
+# A key Mopsy once read and has since fixed at one value is skipped and named on stderr.
+# The settings window rewrites this file in this same form; comments you add are lost.
+# Print this commented copy at any time with: mopsy --print-config
+
+# The look of the tags. "flat", shown as Classic in Settings: near-black tags in dark
+# and white keys in light that turn a raised gold. "matrix": tags that fill with small
+# round lights until they are gold; the one you click snaps shut, and tags ruled out
+# close to dots. "lattice": the same with finer lights in staggered rows and a warmer
+# gold. "classic", shown as Original: grey tags that turn gold. Theme files are no
+# longer read:
+# "flat_raised" loads as flat, and any other name as classic, with one line on
+# stderr. The old values "system", "light" and "dark" load as classic with that
+# appearance.
+# Or a drawn theme, whose tags are small pictures and which plays a short show on a click:
+# cut_paper, ink, rubber, slop, old_cartoon, misprint, paper_astra, wild_astra, jeepney, karatula,
+# filipino_wild, tingi_sachet, loud_balloon, reading_glasses, toast, turboslop, matchbox,
+# liga, moving_day, safe_cracker, videoke, ticket_punch, half_tone_boxer, weather_man,
+# getaway, split_flap, half_price, elevator, dentist, radio_serial, circus_flea, tabo,
+# chess_clock, vending, cross_stitch, tsinelas, stencil, night_shift, ransom_note,
+# sardine_tin, sampayan, halo_halo, domino, label_maker, tablecloth, lunchbox, tea_break,
+# grand_final, taho.
+# the name of a look or of a drawn theme        default: "flat"
+theme = "flat"
+
+# The colour a tag turns when its letters are typed. "own" is the look's own. The palettes:
+# sunset, orchid, lagoon, orchard, mono, apricot, citrus, dusk, cotton_candy, raincloud,
+# lido, neapolitan, sepia, hubcap, terminal, violet_rose, last_bus, deep_sea, midnight,
+# ember, forest. The ink and the ring follow, so every one can be read. Some looks keep
+# their own colours: Full Stop, Half Full, Fine Line, Text Mode, One Bit, Trace, Are You Sure?,
+# Last Biscuit, Origami, Cat and Small Fry. The name stays here for the next.
+# own or the name of a palette        default: "own"
+tag_colour = "own"
+
+# The icon of the app in Finder and of its mark in the menu bar. "standard" is the one
+# Mopsy comes with. Anything else is a code from the Customize tab of Settings, such as
+# "!HY1HN". A code that cannot be read shows the standard icon.
+# standard or an icon code        default: "standard"
+app_icon = "standard"
+
+# Which side of the theme to draw. "system" follows the macOS appearance.
+# one of: "system" | "light" | "dark"        default: "system"
+appearance = "dark"
+
+# Tag label font: system is SF Pro Semibold, rounded is SF Pro Rounded Semibold,
+# mono is SF Mono Medium. Search and scroll chips keep their system font.
+# one of: "system" | "rounded" | "mono"        default: "system"
+tag_font = "rounded"
+
+# Where tags sit. beside is automatic: each row, list or column of elements takes one
+# side, above first for a row or column and left for a list. The others put their own
+# side first for rows and columns; a list tries right first under right and left
+# otherwise. Mopsy still moves a tag whose side would cover another element.
+# Per-role overrides go in [tag_placement_rules] at the end of this file.
+# one of: "beside" | "above" | "below" | "left" | "right"        default: "beside"
+tag_placement = "beside"
+
+# Letters used to build labels, in order of preference. The first letters are the ones
+# you type most, so put the home row first. 2 to 26 distinct ASCII lowercase letters.
+# default: "asdfghjklqwertyuiopzxcvbnm"
+alphabet = "asdfgqwertzxcvb"
+
+# true waits for Enter once a label is fully typed. false acts the moment it matches.
+# one of: true | false        default: true
+confirm_with_enter = true
+
+# true remembers what Enter picked for each search, per application, and puts it first
+# next time; search opens with the last query when its pick is there. Only names of
+# buttons and links are kept, never a row's or a field's text, on this Mac only, in
+# ~/Library/Application Support/Mopsy. false does not read, use or add to it. With
+# Mopsy quit, mopsy --clear-search-memory forgets it all.
+# one of: true | false        default: true
+search_memory = true
+
+# How fast the tags and the ring move. normal fades a tag as the letters you type rule it
+# out, plays the match on a completed label, glides the ring, and fades the tags and the
+# ring out on the way back. fast does all of it in 0.7 of the time. off draws and removes
+# everything at once. Reduce Motion in System Settings turns movement into fades either way.
+# An old animation = true or false, and animation_duration_percent, load as one of these.
+# one of: "off" | "fast" | "normal"        default: "normal"
+animation = "fast"
+
+# Chords that open a mode from anywhere. Modifiers are cmd, shift, ctrl and opt, joined
+# with "-" or "+" in any order, and the key comes last. Key names are the letters and
+# digits, f1 to f15, and: space tab return delete escape left right up down
+# comma period slash semicolon quote grave minus equal backslash leftbracket rightbracket
+[hotkeys]
+click = "ctrl-cmd-f1"     # default: "cmd-shift-space"
+scroll = "ctrl-cmd-f2"    # default: "cmd-shift-h"
+search = "ctrl-cmd-f3"    # default: "cmd-shift-slash"
+grid = "cmd-shift-quote"      # pressed again while open, the next display, default: "cmd-shift-quote"
+
+# Keys pressed while scroll mode is open. Same chord form as [hotkeys], so "j" and
+# "shift-j" are two different bindings. A chord carrying cmd, ctrl or opt is reported and
+# dropped: those end the mode and pass through to the application underneath.
+# Escape, Return and Delete are fixed and cannot be rebound; they are how you get out.
+# The arrows scroll a line and shift with an arrow scrolls fast, unless a key here takes them.
+[keys.scroll]
+down = "j"            # default: "j"
+up = "k"              # default: "k"
+down_fast = "shift-j"      # default: "shift-j"
+up_fast = "shift-k"        # default: "shift-k"
+half_down = "d"      # default: "d"
+half_up = "u"        # default: "u"
+left = "h"            # default: "h"
+right = "l"           # default: "l"
+left_fast = "shift-h"      # default: "shift-h"
+right_fast = "shift-l"     # default: "shift-l"
+top = "g"             # default: "g"
+bottom = "shift-g"          # default: "shift-g"
+next_area = "tab"      # step to the next area, wrapping, default: "tab"
+previous_area = "shift-tab"  # step to the previous one, default: "shift-tab"
+choose_area = "space"     # tag every area again and pick one by letter, default: "space"
+
+# How far one step scrolls, in wheel lines of 40 points. Whole numbers, may be negative to
+# invert. "fast" is larger than "half_page" on purpose: it is a flick, not a page.
+# Going to the top or the bottom is not a step size and is not configurable.
+# The settings window offers three sizes of each: line 2, 3 or 5; fast 20, 30 or 45;
+# half_page 10, 15 or 25. Any other number, or a negative one, shows there as custom.
+# glide = true runs the page on a spring over about 200 ms, as a trackpad flick does, and a
+# held key runs it steadily; false posts one wheel event per step, as a mouse wheel does,
+# for an application that takes the trackpad deltas badly. The glide is the page moving under
+# your own key, as it moves under a finger, and not an animation of Mopsy's: Reduce Motion
+# and animation leave it alone, and only this key turns it off.
+[scroll]
+line = 3         # default: 3
+fast = 30         # default: 30
+half_page = 15    # default: 15
+glide = true       # default: true
+
+# What a mode shows beside its tags. "ruled_out" is what becomes of a tag the letters you
+# type rule out: "look" leaves it to the look, which dims it or closes it to a dot; "dim"
+# always dims it; "circle" closes it to a dot; "hidden" takes it away until Delete brings
+# it back. "mode_label" is the small tag at the top left that names the mode; search always
+# shows what is typed.
+[effects]
+ruled_out = "circle"       # look, dim, circle or hidden, default: "look"
+mode_label = false        # default: true
+
+# The grid the grid hotkey lays over the display holding the focused window, outermost
+# level first. "keys" names the cells row by row from the top left, one character a cell,
+# so it holds exactly columns * rows different characters: letters and ; , . / are
+# typeable. A key on the last level clicks; on any other the grid shrinks onto that cell,
+# so choose columns and rows that keep the cells near square. Default: four levels
+# under the left hand, Q to B and then Q to C three times. A bad level is reported and the
+# defaults are used.
+# Return clicks: at the pointer before any letter, then in the middle of the cell. 2 double
+# clicks and 3 triple clicks there, Space moves the pointer there, Delete steps back out.
+# The arrows move the point these act on, 1 point a tap; the next letter puts it back in
+# the middle. Cmd, Ctrl, Option or Shift held on Return or on the last level's key goes
+# with the click, and Ctrl is a right click.
+# H holds what is there, and P marks a corner of a picture there. Before any letter 2, 3, H
+# and P wait for the aim, and the last level's key does it; Tab always waits, for a hold.
+# A key that names a cell is that cell: an H or a P does not hold or take a picture on a
+# level that uses it, and a 2 or a 3 does not click while any level does. Tab still holds.
+# None of the four does anything with Cmd, Ctrl or Option down.
+# A hold: letters carry the thing, the arrows adjust it, 1 point a tap, and Return or Space
+# lets go. Option held on either copies in Finder, and Command goes with Return; Space with
+# Command or Control is the system's, and nothing is let go. Delete steps
+# back a letter, and on the first level puts the thing back, as Escape does. The button goes
+# down as the pointer first moves, so Escape before that clicks nothing; H again before that
+# presses it in place, for a menu that opens when held. Tab takes the grid away and W A S D
+# or the arrows move the pointer: from 220 to 1500 points a second over half a second, 2.5
+# times as fast with Shift, a fifth as fast with Option. An arrow moves 1 point and waits a
+# quarter of a second before that. After 15 seconds without a key the
+# thing goes back where it came from. "drop_on_last_letter" lets go on the last level's key
+# instead of waiting there for Return.
+# A picture: after the first corner letters aim the far one, the arrows adjust it, and Return
+# or P takes it; P twice takes the cell framed. CleanShot X takes it when it is installed,
+# and the system's own shortcut for a picture of an area when it is not.
+# The pointer's glide to a cell and its speed under the keys move the real pointer with a
+# button held, and the application under it needs every step between: Reduce Motion and
+# animation leave them alone.
+[grid]
+effect = "off"       # off (default) or rubber_band
+levels = [
+    { columns = 5, rows = 3, keys = "qwertasdfgzxcvb" },
+    { columns = 3, rows = 3, keys = "qweasdzxc" },
+    { columns = 3, rows = 3, keys = "qweasdzxc" },
+    { columns = 3, rows = 3, keys = "qweasdzxc" },
+]
+drop_on_last_letter = false       # default: false
+
+# Title words that colour a tag by what the element does. Whole words, matched without
+# regard to case. A title longer than four words is treated as content and never matches.
+[tag_actions]
+destructive = [
+    "close",
+    "dismiss",
+    "cancel",
+    "delete",
+    "remove",
+    "discard",
+    "trash",
+    "unsubscribe",
+    "block",
+    "unfollow",
+    "×",
+]
+confirm = [
+    "send",
+    "save",
+    "submit",
+    "post",
+    "confirm",
+    "ok",
+    "done",
+    "apply",
+]
+
+# Placement per context and role. "web" is anything inside a page, "native" is the
+# application's own controls. In each table, "default" sets the whole context and any
+# other key is an accessibility role name, for example: AXButton = "below"
+# An unrecognised role name is reported and ignored. Empty tables mean no overrides.
+[tag_placement_rules.web]
+
+[tag_placement_rules.native]
+
+# Settings one application replaces while it is frontmost, keyed by its bundle identifier,
+# which needs quotes: [applications."com.figma.Desktop"]. Every key is optional and takes
+# the top-level value when absent. Only these three can be overridden:
+# tag_placement, alphabet, confirm_with_enter. An empty table means no application differs.
+[applications]

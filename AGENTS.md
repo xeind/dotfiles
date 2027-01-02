@@ -26,7 +26,7 @@ links into the parent folder, `~`. `.stow-local-ignore` keeps repo-only
 files (this one included) out of `~`; `.gitignore` keeps app state out
 of git.
 
-**Folder links.** atuin, Karabiner, LinearMouse, mise, nushell,
+**Folder links.** atuin, Karabiner, LinearMouse, mise, Mopsy, nushell,
 OpenLogi and Zed are linked as whole folders (`~/.config/<app>`)
 because each rewrites its own files, which turns a file link back into
 a plain file. Their state (backups, history, sockets, conversations)
