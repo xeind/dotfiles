@@ -11,7 +11,7 @@ if [[ -n $REX_BLOCK && -o login && -o interactive && -z $ZSH_EXECUTION_STRING ]]
     # harness conversation each pane ran, for the cases Rex loses. Only the
     # pane's first shell, the one login starts, resumes from it.
     if [[ -r ${REX_TRACKS_STATE:-~/.local/state/rex-tracks}/${REX_BLOCK#block:} && $(ps -o comm= -p $PPID) == *login ]] &&
-      pane_command=$(~/dev/rex-tracks/bin/rex-tracks command); then
+      pane_command=$(~/dev/rex/rex-tracks/bin/rex-tracks command); then
       REX_TRACKS_COMMAND=$pane_command exec nu -e 'let command = ($env.REX_TRACKS_COMMAND | lines); hide-env REX_TRACKS_COMMAND; run-external ...$command'
     fi
     exec nu

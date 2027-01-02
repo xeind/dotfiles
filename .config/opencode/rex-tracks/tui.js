@@ -1,7 +1,7 @@
 // Tells rex-tracks which session OpenCode shows in this Rex pane, so
 // ~/.zshrc can start it again after a restart. Rex does not resume OpenCode
 // itself: OpenCode reports no resume command to it. See
-// ~/dev/rex-tracks/internal/restore.
+// ~/dev/rex/rex-tracks/internal/restore.
 //
 // A TUI plugin (OpenCode 2.x loads this folder's tui.js, named in cli.json),
 // because OpenCode's server is shared by every pane and only the TUI knows
@@ -25,7 +25,7 @@ export default {
       if (typeof session !== "string" || !session || session === recorded) return
       recorded = session
       execFile(
-        "/Users/xein/dev/rex-tracks/bin/rex-tracks",
+        "/Users/xein/dev/rex/rex-tracks/bin/rex-tracks",
         ["record", "--pid", String(process.pid), "--", "opencode", "--session", session],
         () => {},
       )

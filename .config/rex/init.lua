@@ -22,12 +22,12 @@ do
   if not ok then rex.log("rex-undo: not loaded: " .. tostring(err)) end
 end
 -- rex-undo end
--- rex-tracks: resume any agent's past session for this folder (~/dev/rex-tracks)
+-- rex-tracks: resume any agent's past session for this folder (~/dev/rex/rex-tracks)
 do
   local ok, err = pcall(function()
     local home = os.getenv("HOME")
-    dofile(home .. "/dev/rex-tracks/lua/rex-tracks/init.lua").setup{
-      binary = home .. "/dev/rex-tracks/bin/rex-tracks",
+    dofile(home .. "/dev/rex/rex-tracks/lua/rex-tracks/init.lua").setup{
+      binary = home .. "/dev/rex/rex-tracks/bin/rex-tracks",
     }
   end)
   if not ok then rex.log("rex-tracks: not loaded: " .. tostring(err)) end
@@ -39,8 +39,8 @@ rex.set("resume.trust.agy", { command = { "agy", "--conversation", rex.match.uui
 do
   local ok, err = pcall(function()
     local home = os.getenv("HOME")
-    dofile(home .. "/dev/rex-otto/lua/rex-otto/init.lua").setup{
-      binary = home .. "/dev/rex-otto/bin/rex-otto",
+    dofile(home .. "/dev/rex/rex-otto/lua/rex-otto/init.lua").setup{
+      binary = home .. "/dev/rex/rex-otto/bin/rex-otto",
       ratio = 0.5,
     }
   end)
@@ -48,7 +48,7 @@ do
 end
 -- The dashboard's launcher reports itself; this rule lets Rex start it
 -- again after a restart. It allows that one path with no arguments.
-rex.set("resume.trust.rex-otto", { command = { (os.getenv("HOME") or "") .. "/dev/rex-otto/bin/rex-otto" } })
+rex.set("resume.trust.rex-otto", { command = { (os.getenv("HOME") or "") .. "/dev/rex/rex-otto/bin/rex-otto" } })
 -- rex-otto end
 -- rex-motion: begin (scripts/install)
 -- To remove it, run scripts/install/uninstall.sh in the folder named here.
