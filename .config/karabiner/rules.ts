@@ -49,6 +49,31 @@ const rules: KarabinerRules[] = [
     ],
   },
 
+  // Globe is a second Control. Screwgate's top row reads `screwgate_fn`, so that Globe+F1 still
+  // changes the brightness. Control changes what the Mission Control key does, but not the app.
+  {
+    description: "Globe Key (⌃)",
+    manipulators: [
+      {
+        description: "Globe -> Control",
+        from: { key_code: "fn", modifiers: { optional: ["any"] } },
+        to: [
+          { set_variable: { name: "screwgate_fn", value: 1 } },
+          { key_code: "left_control" },
+        ],
+        to_after_key_up: [{ set_variable: { name: "screwgate_fn", value: 0 } }],
+        type: "basic",
+      },
+      {
+        description: "Globe+F3: Mission Control",
+        from: { key_code: "f3", modifiers: { optional: ["any"] } },
+        to: [{ shell_command: "open -a 'Mission Control'" }],
+        conditions: [{ type: "variable_if", name: "screwgate_fn", value: 1 }],
+        type: "basic",
+      },
+    ],
+  },
+
   ...createHyperSubLayers({
     // spacebar: {
     //   to: [{ key_code: "f1", modifiers: ["left_control", "left_command"] }],
