@@ -3843,7 +3843,7 @@
                 ]
               },
               {
-                "description": "Tockpad: Click",
+                "description": "Mopsy: Click",
                 "type": "basic",
                 "from": {
                   "key_code": "spacebar",
@@ -3880,7 +3880,7 @@
                 ]
               },
               {
-                "description": "Tockpad: Scroll",
+                "description": "Mopsy: Scroll",
                 "type": "basic",
                 "from": {
                   "key_code": "x",
@@ -3917,7 +3917,7 @@
                 ]
               },
               {
-                "description": "Tockpad: Search",
+                "description": "Mopsy: Search",
                 "type": "basic",
                 "from": {
                   "key_code": "f",

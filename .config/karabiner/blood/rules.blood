@@ -127,10 +127,10 @@ pub fn hyper_layers() -> Vec<Layer> {
             (.B, chord([.LeftOption], .LeftArrow).named("Move Word Left")),
             (.M, chord([.LeftOption], .RightArrow).named("Move Word Right")),
             (.N, chord([.LeftOption], .DeleteOrBackspace).named("Delete Word")),
-            // Tockpad (mouseless control): keep in step with [hotkeys] in ~/.config/tockpad/config.toml
-            (.Spacebar, global(.F1, "Tockpad: Click")),
-            (.X, global(.F2, "Tockpad: Scroll")),
-            (.F, global(.F3, "Tockpad: Search")),
+            // Mopsy (mouseless control): keep in step with [hotkeys] in ~/.config/mopsy/config.toml
+            (.Spacebar, global(.F1, "Mopsy: Click")),
+            (.X, global(.F2, "Mopsy: Scroll")),
+            (.F, global(.F3, "Mopsy: Search")),
         ]),
 
         // r = launcher (Tinycast)
@@ -140,7 +140,7 @@ pub fn hyper_layers() -> Vec<Layer> {
     ]
 }
 
-/// A shortcut that the screenshot tool and Tockpad listen for.
+/// A shortcut that the screenshot tool and Mopsy listen for.
 fn global(key: KeyCode, name: str) -> Command {
     chord([.LeftControl, .LeftCommand], key).named(name)
 }

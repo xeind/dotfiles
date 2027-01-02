@@ -32,9 +32,9 @@ The _Hyper Key_, or `Ctrl+Opt+Shift+Cmd`, acts as a universal layer key, unlocki
 | b        | Move Word Left   | Opt+←       |
 | m        | Move Word Right  | Opt+→       |
 | n        | Delete Word      | Opt+⌫       |
-| spacebar | Tockpad Click    | Ctrl+Cmd+F1 |
-| x        | Tockpad Scroll   | Ctrl+Cmd+F2 |
-| f        | Tockpad Search   | Ctrl+Cmd+F3 |
+| spacebar | Mopsy Click      | Ctrl+Cmd+F1 |
+| x        | Mopsy Scroll     | Ctrl+Cmd+F2 |
+| f        | Mopsy Search     | Ctrl+Cmd+F3 |
 
 # Hyper + B (Browser)
 

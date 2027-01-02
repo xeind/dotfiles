@@ -412,18 +412,18 @@ const rules: KarabinerRules[] = [
         ],
       },
 
-      // Tockpad (mouseless control): its [hotkeys] in ~/.config/tockpad/config.toml bind
+      // Mopsy (mouseless control): its [hotkeys] in ~/.config/mopsy/config.toml bind
       // ctrl-cmd-f1 to click, f2 to scroll and f3 to search. Keep the two in step.
       spacebar: {
-        description: "Tockpad: Click",
+        description: "Mopsy: Click",
         to: [{ key_code: "f1", modifiers: ["left_control", "left_command"] }],
       },
       x: {
-        description: "Tockpad: Scroll",
+        description: "Mopsy: Scroll",
         to: [{ key_code: "f2", modifiers: ["left_control", "left_command"] }],
       },
       f: {
-        description: "Tockpad: Search",
+        description: "Mopsy: Search",
         to: [{ key_code: "f3", modifiers: ["left_control", "left_command"] }],
       },
     },
