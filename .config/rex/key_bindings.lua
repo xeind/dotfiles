@@ -5,6 +5,10 @@ rex.bind(p .. "ctrl+b", "pane.send_key", { key = "ctrl+b" })
 rex.bind(p .. "c", "new_tab")
 rex.bind(p .. "n", "client.tab.next")
 rex.bind(p .. "p", "client.tab.previous")
+-- As in browsers, and what the Hyper+W shortcuts for tabs send. Rex moves
+-- tabs on ctrl+shift+pageup and pagedown by itself.
+rex.bind("ctrl+tab", "client.tab.next")
+rex.bind("ctrl+shift+tab", "client.tab.previous")
 rex.bind(p .. "shift+7", "client.tab.close")
 rex.bind(p .. ",", "client.tab.rename")
 rex.bind(p .. "shift+,", "client.tab.move.backward")
