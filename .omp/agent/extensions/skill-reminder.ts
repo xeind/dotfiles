@@ -1,0 +1,1 @@
+/Users/xein/.agents/omp/extensions/skill-reminder.ts
