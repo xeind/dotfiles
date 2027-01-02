@@ -3,9 +3,15 @@
 -- in Finder or the browser.
 -- The key is in key_bindings.lua.
 local home = os.getenv("HOME")
-local fingers = dofile(home .. "/dev/rex-fingers/lua/rex-fingers/init.lua")
+-- The build with the 2027-01-01 fixes. Setups before it are in
+-- ~/.local/share/rex-fingers: backup-go-fixed has the same fixes without
+-- Blood, backup-2027-01-01 has v0.8.2.
+local fingers = dofile(home .. "/.local/share/rex-fingers/lua/rex-fingers/init.lua")
 fingers.setup{
-  binary = home .. "/dev/rex-fingers/bin/rex-fingers",  -- Testing: plain chords beside the ctrl+b ones in key_bindings.lua.
+  -- The experimental program in Blood draws and picks; Go does the rest,
+  -- and everything after a crash. "go" turns it off.
+  engine = "blood",
+  binary = home .. "/.local/share/rex-fingers/bin/rex-fingers",  -- Testing: plain chords beside the ctrl+b ones in key_bindings.lua.
   key = "alt+f",
   -- Hints in every pane of the window at once.
   window_key = "alt+shift+f",
