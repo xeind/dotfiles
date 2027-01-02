@@ -1,16 +1,58 @@
 {
   "theme": "Dark",
   "theme_dark": "nightingale",
+  "copy_on_select": true,
   "cursor": {
     "shape": "block",
     "blink": false
   },
+  "crt_power_off": true,
+  "link_click": "Command",
+  "link_target": "Browser",
   "font_size": 14,
-  "ui_font_size": 12,
+  "ui_font_size": 14,
   "font_family": "DX-02, JetBrains Mono",
-  "code_font": "DX-02",
-  "font_thicken": false,
   "padding_x": 6,
+  "code_font": "DX-02",
+  "tabs": "Vertical",
+  "material": "Solid",
+  "surface_md_colors": "Theme",
+  "surface_fold_thinking": true,
+  "relayout_on_close": 2,
+  "files": {
+    "font_size": 14
+  },
+  "agents": {
+    "feedback_mcp": true,
+    "sound_in_front": true
+  },
+  "keybinds": {
+    "alt+f": [
+      "canvas.fill_solid",
+      "plugin.fingers.hint"
+    ],
+    "alt+h": "plugin.session-navigation.previous",
+    "alt+j": "next_tab_across_sessions",
+    "alt+k": "previous_tab_across_sessions",
+    "alt+l": "plugin.session-navigation.next",
+    "alt+r": "plugin.fingers.resume",
+    "alt+shift+f": [
+      "canvas.fill_pattern",
+      "format_document",
+      "plugin.fingers.hint-tab"
+    ],
+    "cmd>cmd": "unbind",
+    "ctrl+shift+page_down": "move_tab_right",
+    "ctrl+shift+page_up": "move_tab_left",
+    "ctrl+shift+tab": [
+      "browser.previous_tab",
+      "previous_tab"
+    ],
+    "ctrl+tab": [
+      "browser.next_tab",
+      "next_tab"
+    ]
+  },
   "option_as_alt": "left",
-  "copy_on_select": true
+  "font_thicken": false
 }
